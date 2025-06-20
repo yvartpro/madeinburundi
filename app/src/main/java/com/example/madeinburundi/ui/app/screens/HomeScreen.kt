@@ -14,6 +14,7 @@ import com.example.madeinburundi.ui.app.sections.ProductSection
 import com.example.madeinburundi.ui.app.sections.Recommended
 import com.example.madeinburundi.ui.app.sections.Product
 import com.example.madeinburundi.ui.app.sections.ProductList
+import com.example.madeinburundi.data.CartItem
 import com.example.madeinburundi.R
 
 
@@ -31,9 +32,8 @@ val products = listOf(
 	Product("prod_11", "Farine de ble", "SOPATRAM", "Food",10.00, R.drawable.ingano),
 )
 
-
 @Composable
-fun HomeScreen(onAddToCart: (product: Product) -> Unit) {
+fun HomeScreen(onAddToCart: (product: Product) -> Unit, cartItems: MutableList<CartItem>) {
 	Column(
 		modifier = Modifier
 			.fillMaxSize()
@@ -50,7 +50,7 @@ fun HomeScreen(onAddToCart: (product: Product) -> Unit) {
 			Recommended(products = products)
 		}
 		ProductSection(title = "Products") {
-			ProductList(products = products, onAddToCart)
+			ProductList(products = products, onAddToCart, cartItems)
 		}
 	}
 }

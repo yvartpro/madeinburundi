@@ -8,7 +8,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import kotlinx.serialization.Serializable
 
 @Composable
 fun ProductSection(
@@ -16,10 +18,11 @@ fun ProductSection(
 	modifier: Modifier = Modifier,
 	content: @Composable () -> Unit
 ) {
-	Column { //no horizntal padding
+	Column {
 		Text(
 			text = title,
 			style = MaterialTheme.typography.bodySmall,
+			fontWeight = FontWeight.Bold,
 			modifier = Modifier.padding(8.dp)
 		)
 		content()
@@ -27,6 +30,7 @@ fun ProductSection(
 	}
 }
 
+@Serializable
 data class Product(
 	val id: String,
 	val name: String,

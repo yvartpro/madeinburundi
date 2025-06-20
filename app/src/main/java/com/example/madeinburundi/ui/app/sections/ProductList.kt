@@ -29,6 +29,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -44,11 +45,12 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.madeinburundi.R
+import com.example.madeinburundi.data.CartItem
+import com.example.madeinburundi.data.CartStorage
 import com.example.madeinburundi.data.Company
-import com.example.madeinburundi.data.CompanyStore
 
 @Composable
-fun ProductList(products: List<Product>, onAddToCart: (product: Product) -> Unit) {
+fun ProductList(products: List<Product>, onAddToCart: (product: Product) -> Unit, cartItems: MutableList<CartItem>) {
 	val context = LocalContext.current
 	
 	Column(
@@ -61,14 +63,15 @@ fun ProductList(products: List<Product>, onAddToCart: (product: Product) -> Unit
 			Row(
 				modifier = Modifier
 					.fillMaxWidth(),
-				horizontalArrangement = Arrangement.spacedBy(8.dp)
+				horizontalArrangement = Arrangement.spacedBy(12.dp)
 			) {
 				for (product in rowItems) {
 					ProductCard(
 						product,
 						modifier = Modifier.weight(1f),
 						onProductClick = {},
-						onAddToCart
+						onAddToCart,
+						cartItems
 					)
 				}
 				if (rowItems.size == 1) {
@@ -84,16 +87,15 @@ fun ProductCard(
 	product: Product,
 	modifier: Modifier = Modifier,
 	onProductClick: (Product) -> Unit, // Callback for when the whole card is clicked
-	onAddToCart: (product: Product)->Unit
+	onAddToCart: (product: Product)->Unit,
+	cartItems: MutableList<CartItem>
 ) {
 	val context = LocalContext.current
-	// val companies = remember { mutableStateListOf<Company>() } // This state seems unused here, consider if needed
-	
 	Card(
 		modifier = modifier
 			.width(IntrinsicSize.Max) // Helps if you have items of varying text length in a row
 			.clickable { onProductClick(product) }, // Make the whole card clickable for details
-		shape = RoundedCornerShape(12.dp), // Slightly larger, softer radius
+		shape = RoundedCornerShape(4.dp), // Slightly larger, softer radius
 		colors = CardDefaults.cardColors(
 			containerColor = MaterialTheme.colorScheme.surface // Use surface color for subtle elevation feel
 		),
@@ -101,9 +103,8 @@ fun ProductCard(
 		// border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)) // Optional: very subtle border
 	) {
 		Column(
-			modifier = Modifier.padding(12.dp) // Consistent padding
+			modifier = Modifier.padding(12.dp)
 		) {
-			// Product Image
 			Image(
 				painter = painterResource(product.imageRes), // Ensure product.imageRes is valid
 				contentDescription = product.name,
@@ -111,24 +112,23 @@ fun ProductCard(
 				modifier = Modifier
 					.fillMaxWidth()
 					.aspectRatio(1f) // Makes image square, adjust as needed (e.g., 4/3f for landscape)
-					.clip(RoundedCornerShape(8.dp))
+					.clip(RoundedCornerShape(4.dp))
 			)
 			
-			Spacer(modifier = Modifier.height(12.dp))
+			Spacer(modifier = Modifier.height(8.dp))
 			
-			// Product Name - more prominent
 			Text(
 				text = product.name,
 				style = MaterialTheme.typography.titleSmall, // Use Material 3 typography
 				fontWeight = FontWeight.Bold,
-				maxLines = 2, // Allow for slightly longer names
+				//maxLines = 2, // Allow for slightly longer names
 				overflow = TextOverflow.Ellipsis,
-				modifier = Modifier.heightIn(min = 36.sp.value.dp) // Ensure consistent height for 2 lines
+				modifier = Modifier.heightIn(min = 16.sp.value.dp) // Ensure consistent height for 2 lines
 			)
 			
 			// Company Name - subtle
 			if (product.companyName.isNotBlank()) {
-				Spacer(modifier = Modifier.height(4.dp))
+				Spacer(modifier = Modifier.height(0.dp))
 				Text(
 					text = product.companyName,
 					style = MaterialTheme.typography.bodySmall,
@@ -138,7 +138,7 @@ fun ProductCard(
 				)
 			}
 			
-			Spacer(modifier = Modifier.height(8.dp))
+			Spacer(modifier = Modifier.height(0.dp))
 			
 			// Price and Add to Cart Button on the same row for better space utilization
 			Row(
@@ -147,7 +147,7 @@ fun ProductCard(
 				horizontalArrangement = Arrangement.SpaceBetween
 			) {
 				Text(
-					text = "${"%,.0f".format(product.price)} FBU", // Formatting price
+					text = "${"%,.0f".format(product.price)} Units", // Formatting price
 					style = MaterialTheme.typography.titleMedium, // More prominent price
 					fontWeight = FontWeight.ExtraBold, // Make price stand out
 					color = MaterialTheme.colorScheme.primary
@@ -157,12 +157,8 @@ fun ProductCard(
 				FilledIconButton( // Or IconButton, FilledTonalIconButton
 					onClick = {
 						onAddToCart(product)
-						// The logic for 'companies.addAll(cp)' and 'CompanyStore.saveCompany'
-						// seems out of place for a generic ProductCard's onAddToCart.
-						// This logic should ideally live in your ViewModel or a higher-level business logic layer
-						// that is called by onAddToCart, not directly within the UI component's click.
-						// For now, I'll keep the Toast for immediate feedback.
-						Toast.makeText(context, "${product.name} added to Cart", Toast.LENGTH_SHORT).show()
+						
+						Toast.makeText(context, "${product.name} ajouté au pannier", Toast.LENGTH_SHORT).show()
 					},
 					shape = CircleShape,
 					modifier = Modifier.size(36.dp), // Compact size

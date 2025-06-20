@@ -1,12 +1,13 @@
 package com.example.madeinburundi.ui.app.nav
 
 import android.os.Build
+import android.util.Log
+import android.widget.Toast
 import androidx.annotation.DrawableRes
 import androidx.annotation.RequiresApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons // Make sure this is present
 import androidx.compose.material.icons.filled.ShoppingCart // For CartBadge
@@ -44,12 +45,14 @@ import androidx.navigation.compose.composable // For AppNavigationHost
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.compose.runtime.setValue // <--- Add this
-import androidx.navigation.NavDirections
+import androidx.compose.runtime.snapshots.SnapshotStateList
+import androidx.compose.ui.platform.LocalContext
 import com.example.madeinburundi.ui.app.sections.Product // Already imported by you (as com.example.madeinburundi.ui.app.sections.Product)
 import com.example.madeinburundi.R // For R.drawable.logo etc.
 import com.example.madeinburundi.ui.app.components.PageStructure
 import com.example.madeinburundi.ui.app.screens.AuthScreen
-import com.example.madeinburundi.ui.app.screens.CartItem
+import com.example.madeinburundi.data.CartItem
+import com.example.madeinburundi.data.CartStorage
 import com.example.madeinburundi.ui.app.screens.CartScreen
 import com.example.madeinburundi.ui.app.screens.CartScreenBottomBar
 import com.example.madeinburundi.ui.app.screens.CheckoutSummaryDialog
@@ -66,7 +69,6 @@ object NavDestinations {
 	const val CART = "cart"
 	const val COMPANIES = "companies"
 	const val PROFILE = "profile"
-	const val PAGE = "page"
 	const val SEARCH = "search"
 	const val PRODUCT = "product"
 	const val CATEGORY = "category"
@@ -108,13 +110,43 @@ fun EcommerceApp(modifier: Modifier = Modifier) {
 	val navController = rememberNavController()
 	val navBackStackEntry by navController.currentBackStackEntryAsState()
 	val currentRoute = navBackStackEntry?.destination?.route
-	
+	val context = LocalContext.current
+	val loadedCartItems = remember { CartStorage.loadCart(context) }
+	val cartState: SnapshotStateList<CartItem> = remember { mutableStateListOf<CartItem>().also { it.addAll(loadedCartItems)} }
+	val onProductAddedToCart: (Product) -> Unit = { product ->
+		val existingItemIndex = cartState.indexOfFirst { it.product.id == product.id }
+		if (existingItemIndex != -1) {
+			val currentItem = cartState[existingItemIndex]
+			cartState[existingItemIndex] = currentItem.copy(quantity = currentItem.quantity + 1)
+			// Toast.makeText(context, "${product.name} quantity increased.", Toast.LENGTH_SHORT).show()
+		} else {
+			// Create a unique ID for the CartItem, e.g., using product ID and timestamp or UUID
+			val newCartItemId = "${product.id}_${System.currentTimeMillis()}"
+			cartState.add(CartItem(id = newCartItemId, prodId = product.id, product = product, quantity = 1))
+			// Toast.makeText(context, "${product.name} added to cart.", Toast.LENGTH_SHORT).show()
+		}
+		// Save after any modification
+		try {
+			val success = CartStorage.saveCart(context, cartState.toList())
+			if (success) {
+				Log.d("CartStorage", "Cart saved successfully. Items: ${cartState.size}")
+				Toast.makeText(context, "Cart updated.", Toast.LENGTH_SHORT).show() // More generic message
+			} else {
+				Toast.makeText(context, "Error saving cart.", Toast.LENGTH_SHORT).show()
+			}
+		} catch (e: Exception) {
+			e.printStackTrace()
+			Toast.makeText(context, "Exception while saving cart.", Toast.LENGTH_SHORT).show()
+		}
+	}
+	val cartItems: List<CartItem> = remember { mutableStateListOf() }
 	val cartItemsState = remember { mutableStateListOf<CartItem>() }
 	var showCheckoutDialog by rememberSaveable { mutableStateOf(false) }
 	var checkoutSummaryMessage by rememberSaveable { mutableStateOf("") }
 	var isCheckingOut by rememberSaveable { mutableStateOf(false) }
 	
-	val grandTotal = cartItemsState.sumOf { it.product.price * it.quantity }
+	//val grandTotal = cartItemsState.sumOf { it.product.price * it.quantity }
+	val grandTotal = remember(cartState) { cartState.sumOf { it.product.price * it.quantity } }
 	
 	val handleIncreaseQuantity: (String) -> Unit = { productId ->
 		val index = cartItemsState.indexOfFirst { it.product.id == productId }
@@ -164,14 +196,14 @@ fun EcommerceApp(modifier: Modifier = Modifier) {
 		isCheckingOut = false
 	}
 	
-	val onProductAddedToCart: (Product) -> Unit = { product ->
+	/*val onProductAddedToCart: (Product) -> Unit = { product ->
 		val existingItem = cartItemsState.find { it.product.id == product.id }
 		if (existingItem != null) {
 			handleIncreaseQuantity(existingItem.product.id)
 		} else {
-			cartItemsState.add(CartItem(product, 1))
+			cartItemsState.add(CartItem(product.id, product.id.hashCode(), product, 1))
 		}
-	}
+	}*/
 	
 	val generalScrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior(rememberTopAppBarState())
 	val cartScreenScrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
@@ -271,7 +303,7 @@ fun EcommerceApp(modifier: Modifier = Modifier) {
 			}
 		)
 	}
-} // End of EcommerceApp composable
+}
 
 // --- AppNavigationHost ---
 @RequiresApi(Build.VERSION_CODES.N)
@@ -283,8 +315,10 @@ fun AppNavigationHost(
 	onIncreaseQuantity: (productId: String) -> Unit,
 	onDecreaseQuantity: (productId: String) -> Unit,
 	onRemoveItem: (productId: String) -> Unit,
-	onProductAddedToCart: (product: Product) -> Unit
+	onProductAddedToCart: (product: Product) -> Unit,
+	
 ) {
+	val context = LocalContext.current
 	NavHost(
 		navController = navController,
 		startDestination = NavDestinations.HOME,
@@ -292,9 +326,8 @@ fun AppNavigationHost(
 	) {
 		composable(NavDestinations.HOME) {
 			HomeScreen(
-//				navController = navController,
 				onAddToCart = onProductAddedToCart,
-				// navController = navController // Pass if HomeScreen needs to navigate
+				cartItems = cartItems.toMutableList()
 			)
 		}
 		composable(NavDestinations.COMPANIES) {
@@ -339,8 +372,11 @@ fun AppNavigationHost(
 		}
 		composable(NavDestinations.SEARCH) {
 			PageStructure {
-				Column(modifier = Modifier.fillMaxSize().padding(16.dp)) { // Example content
+				Column(modifier = Modifier
+					.fillMaxSize()
+					.padding(16.dp)) { // Example content
 					Text("This is the Search Page Content area.")
+					com.example.madeinburundi.data.CartScreen()
 					// Add TextField for search input, list for results etc.
 				}
 			}
@@ -349,7 +385,9 @@ fun AppNavigationHost(
 			// Potentially: NavDestinations.CATEGORY + "/{categoryId}"
 			// val categoryId = it.arguments?.getString("categoryId")
 			PageStructure {
-				Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
+				Column(modifier = Modifier
+					.fillMaxSize()
+					.padding(16.dp)) {
 					Text("Category Page Content")
 					// Fetch and display products for categoryId
 				}

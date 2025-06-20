@@ -9,7 +9,7 @@ import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
 object CartStorage {
-	private const val FILE_NAME = "cart.json"
+	private const val FILE_NAME = "pannier.json"
 	
 	fun saveCart(context: Context, items: List<CartItem>): Boolean {
 		return try {
@@ -22,7 +22,6 @@ object CartStorage {
 		}
 	}
 	
-	
 	fun loadCart(context: Context): List<CartItem> {
 		return try{
 			val json = context.openFileInput(FILE_NAME).bufferedReader().readText()
@@ -31,41 +30,17 @@ object CartStorage {
 			emptyList()
 		}
 	}
-}
-
-object CompanyStore {
-	private const val FILE_NAME = "company.json"
 	
-	fun saveCompany(context: Context, items: SnapshotStateList<Company>): Boolean {
-		return try {
-			val json = Json.encodeToString(items)
-			context.openFileOutput(FILE_NAME, Context.MODE_PRIVATE).use { it.write(json.toByteArray()) }
+	fun clearCart(context: Context): Boolean {
+		return try{
+			val emptyJson = Json.encodeToString(emptyList<CartItem>())
+			context.openFileOutput(FILE_NAME, Context.MODE_PRIVATE).use {
+				it.write(emptyJson.toByteArray())
+			}
 			true
 		}catch(e: Exception) {
 			e.printStackTrace()
 			false
 		}
+	}
 }
-}
-val companies = listOf(
-	Company(
-		id = 1,
-		name = "Savonor",
-		image = R.drawable.savonor
-	),
-	Company(
-		id = 2,
-		name = "Brarudi",
-		image = R.drawable.brarudi
-	),
-	Company(
-		id = 3,
-		name = "Kinju",
-		image = R.drawable.kinju_logo
-	),
-	Company(
-		id = 4,
-		name = "Sopatram",
-		image = R.drawable.sopatram
-	)
-)

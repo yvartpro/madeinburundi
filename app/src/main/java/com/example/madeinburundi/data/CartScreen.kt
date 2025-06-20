@@ -12,6 +12,8 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
+import com.example.madeinburundi.R
+import com.example.madeinburundi.ui.app.sections.Product
 import java.util.UUID
 
 @Composable
@@ -28,16 +30,14 @@ fun CartScreen() {
 	Column {
 		LazyColumn {
 			items(cartItems) { item ->
-				Text("${item.name} -${item.quantity} x ${item.price}")
+				Text("${item.product.name} -${item.quantity}")
 			}
 		}
 		Button(onClick = {
 			val newItem = CartItem(
 				id = UUID.randomUUID().toString(),
-				name = "Orange fraiche",
-				price = 200.00,
-				companyId = 2,
-				category = "Food",
+				prodId = "prod_1",
+				product = Product("prod_1", "The noir", "OTB", "Beverage",10.00, R.drawable.the),
 				quantity = 3
 			)
 			cartItems.add(newItem)
@@ -50,5 +50,17 @@ fun CartScreen() {
 		}) {
 			Text("Add to cart")
 		}
+		Button ( onClick = {
+				val success = CartStorage.clearCart(context)
+				Toast.makeText(
+					context,
+					if (success) "Cart cleared" else "Failed to clear Cart",
+					Toast.LENGTH_SHORT
+				).show()
+			}
+		) {
+		Text("Clear Cart")
+		
+	}
 	}
 }

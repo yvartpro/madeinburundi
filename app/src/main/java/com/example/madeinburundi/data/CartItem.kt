@@ -1,13 +1,13 @@
 package com.example.madeinburundi.data
 
+import com.example.madeinburundi.ui.app.sections.Product
 import kotlinx.serialization.Serializable
 
 @Serializable
 data class CartItem(
 	val id: String,
-	val name: String,
-	val companyId: Int,
-	val price: Double,
-	val category: String,
+	val prodId: String,
+	val product: Product,
 	val quantity: Int
 )
+

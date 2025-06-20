@@ -22,17 +22,17 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.madeinburundi.R
 import com.example.madeinburundi.ui.app.sections.Product
 import com.example.madeinburundi.ui.theme.GreenMIB
-import com.example.madeinburundi.ui.theme.MadeInBurundiTheme
+import com.example.madeinburundi.data.CartItem
+import com.example.madeinburundi.data.CartStorage
 
 
 data class CartItem(
@@ -56,7 +56,13 @@ fun CartScreen(
     onRemoveItem: (productId: String) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    if (cartItems.isEmpty()) {
+    val context = LocalContext.current
+    val Items = remember { mutableStateListOf<CartItem>() }
+    LaunchedEffect(Unit) {
+        Items.clear()
+        Items.addAll(CartStorage.loadCart(context))
+    }
+    if (Items.isEmpty()) {
         Box(
             modifier = modifier
                 .fillMaxSize()
@@ -81,7 +87,7 @@ fun CartScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             items(
-                items = cartItems,
+                items = Items,
                 key = { cartItem -> cartItem.product.id }
             ) { cartItem ->
                 CartListItem(

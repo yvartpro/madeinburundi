@@ -10,7 +10,7 @@ import androidx.compose.ui.unit.dp
 @Composable
 fun CategoryRow() {
 	// In a real app, this data would come from a ViewModel
-	val categories = listOf("Food", "Beverages", "Soap", "Beauty", "Electronics", "Construction")
+	val categories = listOf("Tous", "Aliments", "Boissons", "Sovons", "Beauté", "Electroniques", "Construction")
 	LazyRow(
 		horizontalArrangement = Arrangement.spacedBy(12.dp),
 		contentPadding = PaddingValues(vertical = 8.dp) // Padding for the row itself
