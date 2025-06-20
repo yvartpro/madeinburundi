@@ -124,18 +124,7 @@ fun AuthScreen(modifier: Modifier, onLogin: ()->Unit) {
 					keyboardType = KeyboardType.Text,
 					imeAction = ImeAction.Next
 				)
-//				TextInput(
-//					value = address,
-//					onValueChange = { address = it },
-//					label = "Adresse",
-//					keyboardType = KeyboardType.Text
-//				)
 			}
-//			PasswordInput(
-//				password = password,
-//				onPasswordChange = { password = it},
-//				modifier = Modifier.fillMaxWidth()
-//			)
 			ProfileTextField(
 				value = password,
 				onValueChange = { password = it },

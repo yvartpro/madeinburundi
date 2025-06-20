@@ -4,7 +4,9 @@ import android.os.Build
 import androidx.annotation.DrawableRes
 import androidx.annotation.RequiresApi
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons // Make sure this is present
 import androidx.compose.material.icons.filled.ShoppingCart // For CartBadge
@@ -42,8 +44,10 @@ import androidx.navigation.compose.composable // For AppNavigationHost
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.compose.runtime.setValue // <--- Add this
+import androidx.navigation.NavDirections
 import com.example.madeinburundi.ui.app.sections.Product // Already imported by you (as com.example.madeinburundi.ui.app.sections.Product)
 import com.example.madeinburundi.R // For R.drawable.logo etc.
+import com.example.madeinburundi.ui.app.components.PageStructure
 import com.example.madeinburundi.ui.app.screens.AuthScreen
 import com.example.madeinburundi.ui.app.screens.CartItem
 import com.example.madeinburundi.ui.app.screens.CartScreen
@@ -62,6 +66,10 @@ object NavDestinations {
 	const val CART = "cart"
 	const val COMPANIES = "companies"
 	const val PROFILE = "profile"
+	const val PAGE = "page"
+	const val SEARCH = "search"
+	const val PRODUCT = "product"
+	const val CATEGORY = "category"
 }
 
 data class BottomNavItem(val label: String, @DrawableRes val icon: Int, val route: String)
@@ -170,32 +178,39 @@ fun EcommerceApp(modifier: Modifier = Modifier) {
 
 	Scaffold(
 		modifier = Modifier.nestedScroll(
-			if (currentRoute == NavDestinations.CART) cartScreenScrollBehavior.nestedScrollConnection
-			else generalScrollBehavior.nestedScrollConnection
+			 //if (currentRoute == NavDestinations.CART) cartScreenScrollBehavior.nestedScrollConnection else
+				//generalScrollBehavior.nestedScrollConnection
+			cartScreenScrollBehavior.nestedScrollConnection
 		),
 		topBar = {
 			val isCartScreen = currentRoute == NavDestinations.CART
-			val showBackArrow = !bottomNavItems.any { it.route == currentRoute } &&
-							currentRoute != NavDestinations.AUTH &&
+			val showBackArrow = currentRoute != NavDestinations.AUTH &&
 							currentRoute != null &&
 							currentRoute != NavDestinations.HOME
+			//!bottomNavItems.any { it.route == currentRoute } &&
 			
 			TopAppBar(
 				title = {
-					if (isCartScreen) Text("Your Shopping Cart")
-					else Image(painter = painterResource(id = R.drawable.logo), contentDescription = "Logo")
+					when (currentRoute) {
+						"cart" -> Text("Votre panier")
+						"page" -> Text("Rechercher")
+						"search" -> Text("Rechercher")
+						"category" -> Text("Categorie")
+						"product" -> Text("Produit")
+						else -> Image(painter = painterResource(id = R.drawable.logo), contentDescription = "Logo")
+					}
 				},
-				scrollBehavior = if (isCartScreen) cartScreenScrollBehavior else generalScrollBehavior,
+				scrollBehavior = generalScrollBehavior,
 				navigationIcon = {
 					if (showBackArrow) {
 						IconButton(onClick = { navController.popBackStack() }) {
-							Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+							Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = Color.Black)
 						}
 					}
 				},
 				actions = {
 					if (!isCartScreen) {
-						IconButton(onClick = {  }) {
+						IconButton(onClick = { navController.navigate(NavDestinations.SEARCH) }) {
 							Icon(Icons.Filled.Search, contentDescription = "Search")
 						}
 					}
@@ -277,6 +292,7 @@ fun AppNavigationHost(
 	) {
 		composable(NavDestinations.HOME) {
 			HomeScreen(
+//				navController = navController,
 				onAddToCart = onProductAddedToCart,
 				// navController = navController // Pass if HomeScreen needs to navigate
 			)
@@ -288,13 +304,15 @@ fun AppNavigationHost(
 			)
 		}
 		composable(NavDestinations.CART) {
-			CartScreen(
-				cartItems = cartItems,
-				onIncreaseQuantity = onIncreaseQuantity,
-				onDecreaseQuantity = onDecreaseQuantity,
-				onRemoveItem = onRemoveItem,
-				modifier = Modifier.fillMaxSize() // Optional: if CartScreen should fill all space
-			)
+			PageStructure{
+				CartScreen(
+					cartItems = cartItems,
+					onIncreaseQuantity = onIncreaseQuantity,
+					onDecreaseQuantity = onDecreaseQuantity,
+					onRemoveItem = onRemoveItem,
+					modifier = Modifier.fillMaxSize() // Optional: if CartScreen should fill all space
+				)
+			}
 		}
 		composable(NavDestinations.PROFILE) {
 			ProfileScreen(
@@ -318,6 +336,56 @@ fun AppNavigationHost(
 		}
 		composable(NavDestinations.AUTH) {
 			AuthScreen(modifier = Modifier, onLogin = {})
+		}
+		composable(NavDestinations.SEARCH) {
+			PageStructure {
+				Column(modifier = Modifier.fillMaxSize().padding(16.dp)) { // Example content
+					Text("This is the Search Page Content area.")
+					// Add TextField for search input, list for results etc.
+				}
+			}
+		}
+		composable(NavDestinations.CATEGORY) {
+			// Potentially: NavDestinations.CATEGORY + "/{categoryId}"
+			// val categoryId = it.arguments?.getString("categoryId")
+			PageStructure {
+				Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
+					Text("Category Page Content")
+					// Fetch and display products for categoryId
+				}
+			}
+		}
+		composable(NavDestinations.PRODUCT) { backStackEntry ->
+			// Example: Assuming you'll pass a productId as an argument
+			// To define this, your route in NavDestinations would be "product/{productId}"
+			// and when navigating: navController.navigate("${NavDestinations.PRODUCT}/your_actual_id")
+			val productId = backStackEntry.arguments?.getString("productId") ?: "N/A"
+			
+			PageStructure {
+				// Content for the Product Details page
+				Column(
+					modifier = Modifier
+						.fillMaxSize()
+						.padding(16.dp) // Example padding for the content itself
+				) {
+					Text("Product Details Page", style = MaterialTheme.typography.headlineSmall)
+					Text("Displaying details for Product ID: $productId")
+					// Here you would typically:
+					// 1. Use the productId to fetch product details (e.g., from a ViewModel).
+					// 2. Display product image, name, description, price, etc.
+					// 3. Add an "Add to Cart" button which calls `onProductAddedToCart`.
+					// Example:
+					// Spacer(modifier = Modifier.height(16.dp))
+					// Button(onClick = {
+					//    // You'd need to fetch the actual Product object based on productId
+					//    // For this example, let's assume a dummy product for structure
+					//    val dummyProduct = Product(id = productId, name = "Sample Product", price = 1000.0, imageUrl = "")
+					//    onProductAddedToCart(dummyProduct)
+					// }) {
+					//    Text("Add to Cart")
+					// }
+				}
+			}
 		}
 	}
 }
@@ -353,7 +421,13 @@ fun BottomBar(navController: NavHostController) {
 	val navBackStackEntry by navController.currentBackStackEntryAsState()
 	val currentRoute = navBackStackEntry?.destination?.route
 	
-	val noBottomBarRoutes = listOf(NavDestinations.AUTH, NavDestinations.CART)
+	val noBottomBarRoutes = listOf(
+		NavDestinations.AUTH,
+		NavDestinations.CART,      // Cart now uses PageStructure, its checkout button scrolls
+		NavDestinations.SEARCH,    // Uses PageStructure
+		NavDestinations.CATEGORY,  // Uses PageStructure
+		NavDestinations.PRODUCT
+	)
 	if (currentRoute in noBottomBarRoutes) {
 		return
 	}
