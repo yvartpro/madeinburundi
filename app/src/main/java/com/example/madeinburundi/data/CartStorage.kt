@@ -1,8 +1,6 @@
 package com.example.madeinburundi.data
 
 import android.content.Context
-import androidx.compose.runtime.snapshots.SnapshotStateList
-import com.example.madeinburundi.R
 import io.ktor.utils.io.core.toByteArray
 import io.ktor.utils.io.core.use
 import kotlinx.serialization.encodeToString

@@ -8,6 +8,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.navigation.NavHostController
 import com.example.madeinburundi.ui.app.sections.CategoryRow
 import com.example.madeinburundi.ui.app.sections.ProductImageRow
 import com.example.madeinburundi.ui.app.sections.ProductSection
@@ -33,7 +34,7 @@ val products = listOf(
 )
 
 @Composable
-fun HomeScreen(onAddToCart: (product: Product) -> Unit, cartItems: MutableList<CartItem>) {
+fun HomeScreen(onAddToCart: (product: Product) -> Unit, cartItems: MutableList<CartItem>, navController: NavHostController) {
 	Column(
 		modifier = Modifier
 			.fillMaxSize()
@@ -50,7 +51,7 @@ fun HomeScreen(onAddToCart: (product: Product) -> Unit, cartItems: MutableList<C
 			Recommended(products = products)
 		}
 		ProductSection(title = "Products") {
-			ProductList(products = products, onAddToCart, cartItems)
+			ProductList(products = products, onAddToCart, cartItems, navController)
 		}
 	}
 }

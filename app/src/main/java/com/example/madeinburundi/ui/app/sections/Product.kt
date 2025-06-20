@@ -10,6 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import kotlinx.serialization.Serializable
 
 @Composable
@@ -21,8 +22,8 @@ fun ProductSection(
 	Column {
 		Text(
 			text = title,
-			style = MaterialTheme.typography.bodySmall,
 			fontWeight = FontWeight.Bold,
+			fontSize = 14.sp,
 			modifier = Modifier.padding(8.dp)
 		)
 		content()

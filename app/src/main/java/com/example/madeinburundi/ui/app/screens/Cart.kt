@@ -22,49 +22,26 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.madeinburundi.R
-import com.example.madeinburundi.ui.app.sections.Product
 import com.example.madeinburundi.ui.theme.GreenMIB
 import com.example.madeinburundi.data.CartItem
-import com.example.madeinburundi.data.CartStorage
-
-
-data class CartItem(
-    val product: Product,
-    var quantity: Int
-)
-
-val sampleProductsForCart = listOf(
-    Product("prod_1", "Farine d'arachides", "Sopatram", "Food", 22.00, R.drawable.ibiyoba),
-    Product("prod_2", "Thé noir de qualité supérieure", "Office du Thé du Burundi (OTB)", "Beverage", 1000.00, R.drawable.the),
-    Product("prod_3", "Savon Naturel 'Muganga'", "Savonor S.A.", "Soap", 0.40, R.drawable.muganga),
-    Product("prod_4", "Café Moulu Arabica", "Café du Burundi", "Food", 5500.00, R.drawable.ingano)
-)
 
 @RequiresApi(Build.VERSION_CODES.N)
 @Composable
 fun CartScreen(
-    cartItems: List<CartItem>,
+    cartItems: List<CartItem> = remember { mutableStateListOf() },
     onIncreaseQuantity: (productId: String) -> Unit,
     onDecreaseQuantity: (productId: String) -> Unit,
     onRemoveItem: (productId: String) -> Unit,
-    modifier: Modifier = Modifier
 ) {
-    val context = LocalContext.current
-    val Items = remember { mutableStateListOf<CartItem>() }
-    LaunchedEffect(Unit) {
-        Items.clear()
-        Items.addAll(CartStorage.loadCart(context))
-    }
-    if (Items.isEmpty()) {
+    if (cartItems.isEmpty()) {
         Box(
-            modifier = modifier
+            modifier = Modifier
                 .fillMaxSize()
                 .padding(16.dp),
             contentAlignment = Alignment.Center
@@ -77,17 +54,17 @@ fun CartScreen(
                     modifier = Modifier.size(64.dp)
                 )
                 Spacer(modifier = Modifier.height(8.dp))
-                Text("Votre panier est vide", fontWeight = FontWeight.Bold, color = Color.Gray)
+                Text("Votre pannier est vide", fontWeight = FontWeight.Bold, color = Color.Gray)
             }
         }
     } else {
         LazyColumn(
-            modifier = modifier.fillMaxSize(),
+            modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             items(
-                items = Items,
+                items = cartItems,
                 key = { cartItem -> cartItem.product.id }
             ) { cartItem ->
                 CartListItem(

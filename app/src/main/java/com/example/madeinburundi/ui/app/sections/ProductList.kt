@@ -44,13 +44,21 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.navigation.NavController
+import androidx.navigation.NavHostController
 import com.example.madeinburundi.R
 import com.example.madeinburundi.data.CartItem
 import com.example.madeinburundi.data.CartStorage
 import com.example.madeinburundi.data.Company
+import com.example.madeinburundi.ui.app.nav.NavDestinations
 
 @Composable
-fun ProductList(products: List<Product>, onAddToCart: (product: Product) -> Unit, cartItems: MutableList<CartItem>) {
+fun ProductList(
+	products: List<Product>,
+	onAddToCart: (product: Product) -> Unit,
+	cartItems: MutableList<CartItem>,
+	navController: NavHostController
+) {
 	val context = LocalContext.current
 	
 	Column(
@@ -69,7 +77,7 @@ fun ProductList(products: List<Product>, onAddToCart: (product: Product) -> Unit
 					ProductCard(
 						product,
 						modifier = Modifier.weight(1f),
-						onProductClick = {},
+						onProductClick = { },
 						onAddToCart,
 						cartItems
 					)
@@ -157,7 +165,6 @@ fun ProductCard(
 				FilledIconButton( // Or IconButton, FilledTonalIconButton
 					onClick = {
 						onAddToCart(product)
-						
 						Toast.makeText(context, "${product.name} ajouté au pannier", Toast.LENGTH_SHORT).show()
 					},
 					shape = CircleShape,

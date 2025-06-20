@@ -27,6 +27,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -70,7 +71,7 @@ object NavDestinations {
 	const val COMPANIES = "companies"
 	const val PROFILE = "profile"
 	const val SEARCH = "search"
-	const val PRODUCT = "product"
+	const val PRODUCT = "product/{productId}"
 	const val CATEGORY = "category"
 }
 
@@ -97,7 +98,7 @@ fun NavHostController.navigateToBottomBarRoute(route: String) {
 fun NavGraph.findStartDestination(): NavDestination {
 	var startDestination: NavDestination = this
 	while (startDestination is NavGraph) {
-		startDestination = (startDestination as NavGraph).findNode((startDestination as NavGraph).startDestinationId)!!
+		startDestination = (startDestination).findNode((startDestination).startDestinationId)!!
 	}
 	return startDestination
 }
@@ -139,8 +140,12 @@ fun EcommerceApp(modifier: Modifier = Modifier) {
 			Toast.makeText(context, "Exception while saving cart.", Toast.LENGTH_SHORT).show()
 		}
 	}
-	val cartItems: List<CartItem> = remember { mutableStateListOf() }
-	val cartItemsState = remember { mutableStateListOf<CartItem>() }
+	val cartItems = remember { mutableStateListOf<CartItem>() }
+	LaunchedEffect(cartItems) {
+		cartItems.clear()
+		cartItems.addAll(CartStorage.loadCart(context))
+	}
+	//val cartItemsState = remember { mutableStateListOf<CartItem>() }
 	var showCheckoutDialog by rememberSaveable { mutableStateOf(false) }
 	var checkoutSummaryMessage by rememberSaveable { mutableStateOf("") }
 	var isCheckingOut by rememberSaveable { mutableStateOf(false) }
@@ -149,41 +154,44 @@ fun EcommerceApp(modifier: Modifier = Modifier) {
 	val grandTotal = remember(cartState) { cartState.sumOf { it.product.price * it.quantity } }
 	
 	val handleIncreaseQuantity: (String) -> Unit = { productId ->
-		val index = cartItemsState.indexOfFirst { it.product.id == productId }
+		val index = cartItems.indexOfFirst { it.product.id == productId }
 		if (index != -1) {
-			val currentItem = cartItemsState[index]
-			cartItemsState[index] = currentItem.copy(quantity = currentItem.quantity + 1)
+			val currentItem = cartItems[index]
+			cartItems[index] = currentItem.copy(quantity = currentItem.quantity + 1)
+			CartStorage.saveCart(context, cartItems)
 		}
 	}
 	
 	val handleDecreaseQuantity: (String) -> Unit = { productId ->
-		val index = cartItemsState.indexOfFirst { it.product.id == productId }
+		val index = cartItems.indexOfFirst { it.product.id == productId }
 		if (index != -1) {
-			val currentItem = cartItemsState[index]
+			val currentItem = cartItems[index]
 			if (currentItem.quantity > 1) {
-				cartItemsState[index] = currentItem.copy(quantity = currentItem.quantity - 1)
+				cartItems[index] = currentItem.copy(quantity = currentItem.quantity - 1)
+				CartStorage.saveCart(context, cartItems)
 			} else {
-				cartItemsState.removeAt(index)
+				cartItems.removeAt(index)
+				CartStorage.saveCart(context, cartItems)
 			}
 		}
 	}
 	
 	val handleRemoveItem: (String) -> Unit = { productId ->
-		cartItemsState.removeIf { it.product.id == productId }
+		cartItems.removeIf { it.product.id == productId }
 	}
 	
 	val handleClearCart: () -> Unit = {
-		cartItemsState.clear()
+		cartItems.clear()
 	}
 	
 	val handleCheckout: () -> Unit = {
 		isCheckingOut = true
-		val customerId = defaultCustomer.id // Example
+		//val customerId = defaultCustomer.id // Example
 		val summaryLines = mutableListOf<String>()
 		summaryLines.add("Order Confirmation")
 		summaryLines.add("====================")
 		summaryLines.add("--------------------")
-		cartItemsState.forEach { item ->
+		cartItems.forEach { item ->
 			summaryLines.add("Product: ${item.product.name}")
 			summaryLines.add(
 				"  Qty: ${item.quantity} x ${"%,.0f".format(item.product.price)} Units = ${"%,.0f".format(item.product.price * item.quantity)} FBU"
@@ -224,10 +232,9 @@ fun EcommerceApp(modifier: Modifier = Modifier) {
 			TopAppBar(
 				title = {
 					when (currentRoute) {
-						"cart" -> Text("Votre panier")
-						"page" -> Text("Rechercher")
-						"search" -> Text("Rechercher")
-						"category" -> Text("Categorie")
+						"cart" -> Text("Votre pannier")
+						"search" -> Text("Recherche")
+						"category" -> Text("Categories")
 						"product" -> Text("Produit")
 						else -> Image(painter = painterResource(id = R.drawable.logo), contentDescription = "Logo")
 					}
@@ -247,13 +254,13 @@ fun EcommerceApp(modifier: Modifier = Modifier) {
 						}
 					}
 					CartBadge(
-						itemCount = cartItemsState.sumOf { it.quantity },
+						itemCount = cartItems.sumOf { it.quantity },
 						onCartClick = {
 							if (currentRoute != NavDestinations.CART) {
 								navController.navigate(NavDestinations.CART)
 							}
 						},
-						modifier = Modifier.padding(end = 8.dp)
+						modifier = modifier.padding(end = 8.dp)
 					)
 				},
 				colors = TopAppBarDefaults.topAppBarColors(
@@ -266,7 +273,7 @@ fun EcommerceApp(modifier: Modifier = Modifier) {
 		},
 		bottomBar = {
 			if (currentRoute == NavDestinations.CART) {
-				if (cartItemsState.isNotEmpty()) {
+				if (cartItems.isNotEmpty()) {
 					CartScreenBottomBar(
 						totalAmount = grandTotal,
 						onCheckoutClick = handleCheckout,
@@ -281,7 +288,7 @@ fun EcommerceApp(modifier: Modifier = Modifier) {
 		AppNavigationHost(
 			navController = navController,
 			modifier = Modifier.padding(innerPadding), // Pass the padding to NavHost
-			cartItems = cartItemsState,
+			cartItems = cartItems,
 			onIncreaseQuantity = handleIncreaseQuantity,
 			onDecreaseQuantity = handleDecreaseQuantity,
 			onRemoveItem = handleRemoveItem,
@@ -318,7 +325,6 @@ fun AppNavigationHost(
 	onProductAddedToCart: (product: Product) -> Unit,
 	
 ) {
-	val context = LocalContext.current
 	NavHost(
 		navController = navController,
 		startDestination = NavDestinations.HOME,
@@ -327,7 +333,8 @@ fun AppNavigationHost(
 		composable(NavDestinations.HOME) {
 			HomeScreen(
 				onAddToCart = onProductAddedToCart,
-				cartItems = cartItems.toMutableList()
+				cartItems = cartItems.toMutableList(),
+				navController = navController
 			)
 		}
 		composable(NavDestinations.COMPANIES) {
@@ -342,8 +349,7 @@ fun AppNavigationHost(
 					cartItems = cartItems,
 					onIncreaseQuantity = onIncreaseQuantity,
 					onDecreaseQuantity = onDecreaseQuantity,
-					onRemoveItem = onRemoveItem,
-					modifier = Modifier.fillMaxSize() // Optional: if CartScreen should fill all space
+					onRemoveItem = onRemoveItem
 				)
 			}
 		}
@@ -429,7 +435,6 @@ fun AppNavigationHost(
 }
 
 // --- CartBadge Composable ---
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CartBadge(
 	itemCount: Int,
