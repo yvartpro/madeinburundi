@@ -7,6 +7,7 @@ import androidx.annotation.DrawableRes
 import androidx.annotation.RequiresApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons // Make sure this is present
@@ -21,6 +22,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar // For BottomBar
 import androidx.compose.material3.NavigationBarItem // For BottomBar
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -38,18 +40,19 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
-import androidx.navigation.NavDestination // For NavGraph.findStartDestination()
-import androidx.navigation.NavGraph // For NavGraph.findStartDestination()
-import androidx.navigation.NavHostController // For AppNavigationHost, BottomBar
-import androidx.navigation.compose.NavHost // For AppNavigationHost
-import androidx.navigation.compose.composable // For AppNavigationHost
+import androidx.navigation.NavDestination
+import androidx.navigation.NavGraph
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import androidx.compose.runtime.setValue // <--- Add this
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.SnapshotStateList
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.platform.LocalContext
-import com.example.madeinburundi.ui.app.sections.Product // Already imported by you (as com.example.madeinburundi.ui.app.sections.Product)
-import com.example.madeinburundi.R // For R.drawable.logo etc.
+import com.example.madeinburundi.ui.app.sections.Product
+import com.example.madeinburundi.R
 import com.example.madeinburundi.ui.app.components.PageStructure
 import com.example.madeinburundi.ui.app.screens.AuthScreen
 import com.example.madeinburundi.data.CartItem
@@ -61,7 +64,7 @@ import com.example.madeinburundi.ui.app.screens.CompanyScreen
 import com.example.madeinburundi.ui.app.screens.HomeScreen
 import com.example.madeinburundi.ui.app.screens.ProfileScreen
 import com.example.madeinburundi.ui.app.screens.defaultCustomer
-import com.example.madeinburundi.ui.theme.GreenMIB // Your theme color
+import com.example.madeinburundi.ui.theme.GreenMIB
 
 
 object NavDestinations {
@@ -124,7 +127,7 @@ fun EcommerceApp(modifier: Modifier = Modifier) {
 			// Create a unique ID for the CartItem, e.g., using product ID and timestamp or UUID
 			val newCartItemId = "${product.id}_${System.currentTimeMillis()}"
 			cartState.add(CartItem(id = newCartItemId, prodId = product.id, product = product, quantity = 1))
-			// Toast.makeText(context, "${product.name} added to cart.", Toast.LENGTH_SHORT).show()
+			//Toast.makeText(context, "${product.name} added to cart.", Toast.LENGTH_SHORT).show()
 		}
 		// Save after any modification
 		try {
@@ -227,8 +230,6 @@ fun EcommerceApp(modifier: Modifier = Modifier) {
 			val showBackArrow = currentRoute != NavDestinations.AUTH &&
 							currentRoute != null &&
 							currentRoute != NavDestinations.HOME
-			//!bottomNavItems.any { it.route == currentRoute } &&
-			
 			TopAppBar(
 				title = {
 					when (currentRoute) {
@@ -236,7 +237,11 @@ fun EcommerceApp(modifier: Modifier = Modifier) {
 						"search" -> Text("Recherche")
 						"category" -> Text("Categories")
 						"product" -> Text("Produit")
-						else -> Image(painter = painterResource(id = R.drawable.logo), contentDescription = "Logo")
+						else -> {
+							Image(painter = painterResource(id = R.drawable.logo), contentDescription = "Logo")
+							if (currentRoute != "home" && currentRoute != null) {
+							}
+						}
 					}
 				},
 				scrollBehavior = generalScrollBehavior,
@@ -248,47 +253,42 @@ fun EcommerceApp(modifier: Modifier = Modifier) {
 					}
 				},
 				actions = {
-					if (!isCartScreen) {
-						IconButton(onClick = { navController.navigate(NavDestinations.SEARCH) }) {
-							Icon(Icons.Filled.Search, contentDescription = "Search")
-						}
-					}
-					CartBadge(
-						itemCount = cartItems.sumOf { it.quantity },
-						onCartClick = {
-							if (currentRoute != NavDestinations.CART) {
-								navController.navigate(NavDestinations.CART)
+					Row(verticalAlignment = Alignment.CenterVertically) {
+						if (!isCartScreen) {
+							IconButton(onClick = { navController.navigate(NavDestinations.SEARCH) }) {
+								Icon(Icons.Filled.Search, contentDescription = "Search")
 							}
-						},
-						modifier = modifier.padding(end = 8.dp)
-					)
+						}
+						CartBadge(
+							itemCount = cartItems.sumOf { it.quantity },
+							onCartClick = {
+								if (currentRoute != NavDestinations.CART) {
+									navController.navigate(NavDestinations.CART)
+								}
+							},
+							modifier = modifier.padding(end = 8.dp)
+						)
+					}
 				},
 				colors = TopAppBarDefaults.topAppBarColors(
-					containerColor = if (isCartScreen) GreenMIB else MaterialTheme.colorScheme.surface,
-					titleContentColor = if (isCartScreen) Color.White else MaterialTheme.colorScheme.onSurface,
-					navigationIconContentColor = if (isCartScreen) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
-					actionIconContentColor = if (isCartScreen) Color.White else MaterialTheme.colorScheme.onSurfaceVariant
+					containerColor = MaterialTheme.colorScheme.surfaceContainer,
+					titleContentColor = MaterialTheme.colorScheme.onSurface,
+					navigationIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+					actionIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant
 				)
 			)
 		},
 		bottomBar = {
-			if (currentRoute == NavDestinations.CART) {
-				if (cartItems.isNotEmpty()) {
-					CartScreenBottomBar(
-						totalAmount = grandTotal,
-						onCheckoutClick = handleCheckout,
-						isLoading = isCheckingOut
-					)
-				}
-			} else if (bottomNavItems.any { it.route == currentRoute }) {
-				BottomBar(navController)
-			}
+			BottomBar(navController = navController)
 		}
-	) { innerPadding -> // This is the padding from the EcommerceApp's Scaffold
+	) { innerPadding ->
 		AppNavigationHost(
 			navController = navController,
 			modifier = Modifier.padding(innerPadding), // Pass the padding to NavHost
 			cartItems = cartItems,
+			grandTotal = grandTotal,
+			isCheckingOut = isCheckingOut,
+			onCheckoutClick = handleCheckout,
 			onIncreaseQuantity = handleIncreaseQuantity,
 			onDecreaseQuantity = handleDecreaseQuantity,
 			onRemoveItem = handleRemoveItem,
@@ -317,8 +317,11 @@ fun EcommerceApp(modifier: Modifier = Modifier) {
 @Composable
 fun AppNavigationHost(
 	navController: NavHostController,
-	modifier: Modifier = Modifier,
+	modifier: Modifier,
+	grandTotal: Double,
+	isCheckingOut: Boolean,
 	cartItems: List<CartItem>,
+	onCheckoutClick: ()-> Unit,
 	onIncreaseQuantity: (productId: String) -> Unit,
 	onDecreaseQuantity: (productId: String) -> Unit,
 	onRemoveItem: (productId: String) -> Unit,
@@ -349,7 +352,11 @@ fun AppNavigationHost(
 					cartItems = cartItems,
 					onIncreaseQuantity = onIncreaseQuantity,
 					onDecreaseQuantity = onDecreaseQuantity,
-					onRemoveItem = onRemoveItem
+					totalAmount = grandTotal,
+					onRemoveItem = onRemoveItem,
+					isCheckoutLoading = isCheckingOut,
+					onCheckoutClick = onCheckoutClick,
+					modifier = Modifier
 				)
 			}
 		}
@@ -464,29 +471,46 @@ fun BottomBar(navController: NavHostController) {
 	val navBackStackEntry by navController.currentBackStackEntryAsState()
 	val currentRoute = navBackStackEntry?.destination?.route
 	
-	val noBottomBarRoutes = listOf(
-		NavDestinations.AUTH,
-		NavDestinations.CART,      // Cart now uses PageStructure, its checkout button scrolls
-		NavDestinations.SEARCH,    // Uses PageStructure
-		NavDestinations.CATEGORY,  // Uses PageStructure
-		NavDestinations.PRODUCT
-	)
-	if (currentRoute in noBottomBarRoutes) {
-		return
-	}
+	// It's good practice to only show the BottomBar on screens that are part of the bottom navigation
+	val showBottomBar = bottomNavItems.any { it.route == currentRoute }
 	
-	if (bottomNavItems.any { it.route == currentRoute}) {
-		NavigationBar {
+	if (showBottomBar) {
+		NavigationBar(
+			// You can also set containerColor for the NavigationBar itself if needed
+			// containerColor = MaterialTheme.colorScheme.surface
+		) {
 			bottomNavItems.forEach { item ->
+				val selected = currentRoute == item.route
 				NavigationBarItem(
-					selected = currentRoute == item.route,
+					selected = selected,
 					onClick = {
+						// Avoid navigating to the same screen if already selected (optional)
 						if (currentRoute != item.route) {
-							navController.navigateToBottomBarRoute(item.route)
+							navController.navigate(item.route) {
+								popUpTo(navController.graph.findStartDestination().id) {
+									saveState = true
+								}
+								launchSingleTop = true
+								restoreState = true
+							}
 						}
 					},
-					icon = { Icon(painter = painterResource(item.icon), contentDescription = item.label) },
-					label = { Text(item.label) }
+					icon = {
+						Icon(
+							painter = painterResource(id = item.icon),
+							contentDescription = item.label
+						)
+					},
+					label = { Text(item.label) },
+					alwaysShowLabel = true, // Or false, depending on your preference
+					colors = NavigationBarItemDefaults.colors(
+						selectedIconColor = GreenMIB,
+						selectedTextColor = GreenMIB,
+						unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant, // Or your preferred inactive color
+						unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant, // Or your preferred inactive color
+						//indicatorColor = MaterialTheme.colorScheme.surfaceColorAtElevation(NavigationBarItemDefaults.Elevation) // Default M3 indicator
+						indicatorColor = Color.Transparent // If you don't want the default pill-shaped indicator background
+					)
 				)
 			}
 		}

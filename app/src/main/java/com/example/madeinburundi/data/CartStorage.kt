@@ -1,8 +1,6 @@
 package com.example.madeinburundi.data
 
 import android.content.Context
-import io.ktor.utils.io.core.toByteArray
-import io.ktor.utils.io.core.use
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 

@@ -163,7 +163,7 @@ fun AuthScreen(modifier: Modifier, onLogin: ()->Unit) {
 			modifier = Modifier
 				.fillMaxWidth()
 				.padding(horizontal = 24.dp),
-			shape = RoundedCornerShape(2.dp)
+			//shape = RoundedCornerShape(2.dp)
 		){
 			Text(text = if(isLogin) "Connexion" else "Créer un compte")
 		}
@@ -175,7 +175,7 @@ fun AuthScreen(modifier: Modifier, onLogin: ()->Unit) {
 		){
 			Text(text = if (isLogin) "Vous n'avez pas de compte ? " else "Créez-en un ? ")
 			TextButton(onClick = { isLogin = !isLogin}){
-				Text(text = if(isLogin) "Créez un compte" else "Connectez-vous")
+				Text(text = if(isLogin) "Crez un compte" else "Connectez-vous")
 			}
 		}
 	}

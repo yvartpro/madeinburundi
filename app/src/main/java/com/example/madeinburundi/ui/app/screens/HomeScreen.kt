@@ -41,16 +41,16 @@ fun HomeScreen(onAddToCart: (product: Product) -> Unit, cartItems: MutableList<C
 			.verticalScroll(rememberScrollState())
 			.padding(vertical = 8.dp)
 	) {
-		ProductSection(title = "Categories") {
+		ProductSection(title = "Catégories") {
 			CategoryRow()
 		}
-		ProductSection(title = "Latest Products") {
+		ProductSection(title = "Les plus récents") {
 			ProductImageRow()
 		}
-		ProductSection(title = "Recommended") {
+		ProductSection(title = "Recommendés") {
 			Recommended(products = products)
 		}
-		ProductSection(title = "Products") {
+		ProductSection(title = "Produits") {
 			ProductList(products = products, onAddToCart, cartItems, navController)
 		}
 	}
