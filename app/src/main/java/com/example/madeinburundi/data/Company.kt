@@ -1,11 +1,13 @@
 package com.example.madeinburundi.data
 
-import androidx.annotation.DrawableRes
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
 
+@Serializable
 data class Company(
 	val id: Int,
-	val name: String,
-	@DrawableRes val image: Int,
+	@SerialName("company_name") val companyName: String,
+	val logo : String? = null,
 	val slogan: String? = null,
-	val establishedYear: Int? = null
+	@SerialName("established_year") val establishedYear: Int? = null
 )

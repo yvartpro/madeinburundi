@@ -1,6 +1,7 @@
 package com.example.madeinburundi.ui.app.sections
 
 import android.widget.Toast
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
@@ -94,32 +95,31 @@ fun ProductList(
 fun ProductCard(
 	product: Product,
 	modifier: Modifier = Modifier,
-	onProductClick: (Product) -> Unit, // Callback for when the whole card is clicked
+	onProductClick: (Product) -> Unit,
 	onAddToCart: (product: Product)->Unit,
 	cartItems: MutableList<CartItem>
 ) {
 	val context = LocalContext.current
 	Card(
 		modifier = modifier
-			.width(IntrinsicSize.Max) // Helps if you have items of varying text length in a row
-			.clickable { onProductClick(product) }, // Make the whole card clickable for details
-		shape = RoundedCornerShape(4.dp), // Slightly larger, softer radius
+			.width(IntrinsicSize.Max)
+			.clickable { onProductClick(product) },
+		shape = RoundedCornerShape(4.dp),
 		colors = CardDefaults.cardColors(
-			containerColor = MaterialTheme.colorScheme.surface // Use surface color for subtle elevation feel
+			containerColor = MaterialTheme.colorScheme.surface
 		),
-		elevation = CardDefaults.cardElevation(defaultElevation = 2.dp), // Subtle elevation for a "card" feel
-		// border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)) // Optional: very subtle border
+		elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
 	) {
 		Column(
 			modifier = Modifier.padding(12.dp)
 		) {
 			Image(
-				painter = painterResource(product.imageRes), // Ensure product.imageRes is valid
+				painter = painterResource(product.imageRes),
 				contentDescription = product.name,
 				contentScale = ContentScale.Crop,
 				modifier = Modifier
 					.fillMaxWidth()
-					.aspectRatio(1f) // Makes image square, adjust as needed (e.g., 4/3f for landscape)
+					.aspectRatio(1f)
 					.clip(RoundedCornerShape(4.dp))
 			)
 			
@@ -127,11 +127,10 @@ fun ProductCard(
 			
 			Text(
 				text = product.name,
-				style = MaterialTheme.typography.titleSmall, // Use Material 3 typography
+				style = MaterialTheme.typography.titleSmall,
 				fontWeight = FontWeight.Bold,
-				//maxLines = 2, // Allow for slightly longer names
 				overflow = TextOverflow.Ellipsis,
-				modifier = Modifier.heightIn(min = 16.sp.value.dp) // Ensure consistent height for 2 lines
+				modifier = Modifier.heightIn(min = 16.sp.value.dp)
 			)
 			
 			// Company Name - subtle
@@ -148,24 +147,20 @@ fun ProductCard(
 			
 			Spacer(modifier = Modifier.height(0.dp))
 			
-			// Price and Add to Cart Button on the same row for better space utilization
 			Row(
 				modifier = Modifier.fillMaxWidth(),
 				verticalAlignment = Alignment.CenterVertically,
 				horizontalArrangement = Arrangement.SpaceBetween
 			) {
 				Text(
-					text = "${"%,.0f".format(product.price)} Units", // Formatting price
-					style = MaterialTheme.typography.titleMedium, // More prominent price
-					fontWeight = FontWeight.ExtraBold, // Make price stand out
+					text = "${"%,.0f".format(product.price)} Units",
+					style = MaterialTheme.typography.titleMedium,
+					fontWeight = FontWeight.ExtraBold,
 					color = MaterialTheme.colorScheme.primary
 				)
-				
-				// Add to Cart - Icon Button for a cleaner look
-				FilledIconButton( // Or IconButton, FilledTonalIconButton
+				FilledIconButton(
 					onClick = {
 						onAddToCart(product)
-						Toast.makeText(context, "${product.name} ajouté au pannier", Toast.LENGTH_SHORT).show()
 					},
 					shape = CircleShape,
 					modifier = Modifier.size(36.dp), // Compact size
@@ -175,7 +170,7 @@ fun ProductCard(
 					)
 				) {
 					Icon(
-						painter = painterResource(id = R.drawable.add_to_cart), // Ensure this drawable exists
+						painter = painterResource(id = R.drawable.add_to_cart),
 						contentDescription = "Add ${product.name} to cart",
 						modifier = Modifier.size(20.dp)
 					)
@@ -184,27 +179,3 @@ fun ProductCard(
 		}
 	}
 }
-val cp = listOf(
-	Company(
-		id = 1,
-		name = "Savonor",
-		image = R.drawable.savonor
-	),
-	Company(
-		id = 2,
-		name = "Brarudi",
-		image = R.drawable.brarudi
-	),
-	Company(
-		id = 3,
-		name = "Kinju",
-		image = R.drawable.kinju_logo
-	),
-	Company(
-		id = 4,
-		name = "Sopatram",
-		image = R.drawable.sopatram
-	)
-)
-
-val tea = 	Product("prod_2", "The noir", "OTB", "Beverage",10.00, R.drawable.the)
