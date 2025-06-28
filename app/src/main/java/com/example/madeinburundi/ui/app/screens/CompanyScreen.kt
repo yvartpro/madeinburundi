@@ -1,5 +1,6 @@
 package com.example.madeinburundi.ui.app.screens
 
+import android.util.Log
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -40,69 +41,50 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import coil.compose.AsyncImage
 import com.example.madeinburundi.R // Assuming your R file is here for drawables
+import com.example.madeinburundi.api.RetrofitClient
+import com.example.madeinburundi.data.CompanyRepo
 import com.example.madeinburundi.ui.theme.MadeInBurundiTheme
 import kotlinx.coroutines.delay // For simulating network delay
-//import coil.compose.AsyncImage // For loading images from URL. Add Coil dependency if using.
-//import coil.request.ImageRequest
 
-
-data class Company(
-	val id: Int,
-	val companyName: String,
-	@DrawableRes val logoResId: Int,
-	val slogan: String? = null, // Optional: for more details
-	val establishedYear: Int? = null // Optional: for more details
-)
-
+import com.example.madeinburundi.data.Company // Import the data layer Company
 
 @Composable
 fun CompanyScreen(
-	// You might pass a ViewModel or a list of companies from a higher level.
-	// For this example, we'll use a sample list and simulate loading.
-	onCompanySelected: (Company) -> Unit = {} // Callback when a company is clicked
+	onCompanySelected: (Company) -> Unit = {} // Use data.Company
 ) {
-	// --- State Management ---
-	var companies by remember { mutableStateOf<List<Company>>(emptyList()) }
+	var companies: List<Company> by remember { mutableStateOf(emptyList()) } // Uses data.Company
 	var isLoading by remember { mutableStateOf(true) }
-	var errorMessage by remember { mutableStateOf<String?>(null) } // Renamed for clarity
-	
-	// --- Sample Data & Simulated Loading ---
-	// In a real app, you would fetch this from a ViewModel, repository, or API.
-	LaunchedEffect(Unit) { // Keyed to Unit to run once on composition
+	var errorMessage by remember { mutableStateOf<String?>(null) }
+
+	suspend fun getCompanies() {
 		isLoading = true
 		errorMessage = null
 		try {
-			delay(500) // Simulate network delay
-			companies = listOf(
-				Company(1, "Brarudi S.A.", R.drawable.brarudi, "Leader in Beverages", 1955),
-				Company(2, "Savonor S.O.A.P.", R.drawable.savonor, "Quality Soaps & Detergents", 1972),
-				Company(3, "SOPATRAM", R.drawable.sopatram, "Your Partner in Agro-Processing"),
-				Company(4, "OTB (Office du Thé du Burundi)", R.drawable.otb, "Excellence in Tea Production", 1962),
-				Company(5, "Kinju", R.drawable.kinju, "Mineral water"),
-			)
+			companies = CompanyRepo.getCompanies() // This now directly returns List<data.Company>
 		} catch (e: Exception) {
-			// In a real app, inspect the exception type and message
-			errorMessage = "Failed to load companies. Please try again."
-			e.printStackTrace() // Log the error
+			Log.e("CompanyScreen", "Error fetching companies", e)
+			errorMessage = e.message ?: "An unknown error occurred"
 		} finally {
 			isLoading = false
 		}
 	}
-	
-	// --- UI Display Logic ---
+
+	LaunchedEffect(Unit) {
+		getCompanies()
+	}
+
 	Box(
 		modifier = Modifier
 			.fillMaxSize()
-			.padding(horizontal = 8.dp) // Add some horizontal padding to the whole screen content
+			.padding(horizontal = 8.dp)
 	) {
 		when {
 			isLoading -> {
-				// Loading State
 				CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
 			}
 			errorMessage != null -> {
-				// Error State
 				Text(
 					text = errorMessage!!,
 					color = MaterialTheme.colorScheme.error,
@@ -112,8 +94,7 @@ fun CompanyScreen(
 						.padding(16.dp)
 				)
 			}
-			companies.isEmpty() -> {
-				// Empty State (after loading, if no companies are found)
+			companies.isEmpty() && !isLoading -> { // Add !isLoading to avoid showing "No companies" during initial load
 				Text(
 					text = "No companies found.",
 					style = MaterialTheme.typography.bodyLarge,
@@ -124,18 +105,16 @@ fun CompanyScreen(
 				)
 			}
 			else -> {
-				// Success State: Display the list
 				LazyColumn(
 					modifier = Modifier.fillMaxSize(),
 					contentPadding = PaddingValues(vertical = 8.dp),
-					verticalArrangement = Arrangement.spacedBy(8.dp) // Space between items
+					verticalArrangement = Arrangement.spacedBy(8.dp)
 				) {
 					items(companies, key = { company -> company.id }) { company ->
 						CompanyListItem(
-							company = company,
+							company = company, // Pass data.Company
 							onCompanyClick = { selectedCompany ->
-								// Handle company click, e.g., navigate to company details screen
-								println("Company clicked: ${selectedCompany.companyName}") // Placeholder action
+								println("Company clicked: ${selectedCompany.companyName}")
 								onCompanySelected(selectedCompany)
 							}
 						)
@@ -148,7 +127,7 @@ fun CompanyScreen(
 
 @Composable
 fun CompanyListItem(
-	company: Company,
+	company: Company, // Use data.Company
 	onCompanyClick: (Company) -> Unit
 ) {
 	Card(
@@ -166,39 +145,18 @@ fun CompanyListItem(
 				.fillMaxWidth(),
 			verticalAlignment = Alignment.CenterVertically
 		) {
-			// Logo
-			// If using URL with Coil:
-			/*
 			AsyncImage(
-					model = ImageRequest.Builder(LocalContext.current)
-							.data(company.logo) // company.logo should be a URL string
-							.crossfade(true)
-							.placeholder(R.drawable.ic_placeholder_company) // Optional placeholder
-							.error(R.drawable.ic_error_company) // Optional error image
-							.build(),
-					contentDescription = "${company.companyName} logo",
-					modifier = Modifier
-							.size(64.dp)
-							.clip(CircleShape)
-							.background(MaterialTheme.colorScheme.surface), // Background if image is transparent
-					contentScale = ContentScale.Crop
-			)
-			*/
-			
-			// If using local drawable resource:
-			Image(
-				painter = painterResource(id = company.logoResId),
+				model = company.logo, // Assuming company.logo is a String URL
 				contentDescription = "${company.companyName} logo",
 				modifier = Modifier
 					.size(64.dp)
 					.clip(CircleShape)
-					.background(MaterialTheme.colorScheme.surface), // Fallback background
-				contentScale = ContentScale.Fit // Or Crop, depending on your logos
+					.background(MaterialTheme.colorScheme.surface),
+				contentScale = ContentScale.Fit,
+				placeholder = painterResource(id = R.drawable.business), // Optional placeholder
+				error = painterResource(id = R.drawable.visibility) // Optional error image
 			)
-			
 			Spacer(modifier = Modifier.width(16.dp))
-			
-			// Company Info
 			Column(modifier = Modifier.weight(1f)) {
 				Text(
 					text = company.companyName,
@@ -210,7 +168,7 @@ fun CompanyListItem(
 					overflow = TextOverflow.Ellipsis,
 					color = MaterialTheme.colorScheme.onSurfaceVariant
 				)
-				
+
 				company.slogan?.let {
 					Spacer(modifier = Modifier.height(4.dp))
 					Text(
@@ -230,12 +188,6 @@ fun CompanyListItem(
 					)
 				}
 			}
-//			 Icon(
-//			     imageVector = Icons.AutoMirrored.Filled.ArrowForward,
-//			     contentDescription = "View details",
-//			     tint = MaterialTheme.colorScheme.primary
-//			 )
 		}
 	}
 }
-

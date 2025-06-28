@@ -134,7 +134,7 @@ fun EcommerceApp(modifier: Modifier = Modifier) {
 			val success = CartStorage.saveCart(context, cartState.toList())
 			if (success) {
 				Log.d("CartStorage", "Cart saved successfully. Items: ${cartState.size}")
-				Toast.makeText(context, "Cart updated.", Toast.LENGTH_SHORT).show() // More generic message
+				Toast.makeText(context, "Ajout.", Toast.LENGTH_SHORT).show()
 			} else {
 				Toast.makeText(context, "Error saving cart.", Toast.LENGTH_SHORT).show()
 			}
@@ -377,7 +377,6 @@ fun AppNavigationHost(
 						launchSingleTop = true
 					}
 				}
-				// navController = navController
 			)
 		}
 		composable(NavDestinations.AUTH) {
@@ -407,9 +406,6 @@ fun AppNavigationHost(
 			}
 		}
 		composable(NavDestinations.PRODUCT) { backStackEntry ->
-			// Example: Assuming you'll pass a productId as an argument
-			// To define this, your route in NavDestinations would be "product/{productId}"
-			// and when navigating: navController.navigate("${NavDestinations.PRODUCT}/your_actual_id")
 			val productId = backStackEntry.arguments?.getString("productId") ?: "N/A"
 			
 			PageStructure {
@@ -421,20 +417,6 @@ fun AppNavigationHost(
 				) {
 					Text("Product Details Page", style = MaterialTheme.typography.headlineSmall)
 					Text("Displaying details for Product ID: $productId")
-					// Here you would typically:
-					// 1. Use the productId to fetch product details (e.g., from a ViewModel).
-					// 2. Display product image, name, description, price, etc.
-					// 3. Add an "Add to Cart" button which calls `onProductAddedToCart`.
-					// Example:
-					// Spacer(modifier = Modifier.height(16.dp))
-					// Button(onClick = {
-					//    // You'd need to fetch the actual Product object based on productId
-					//    // For this example, let's assume a dummy product for structure
-					//    val dummyProduct = Product(id = productId, name = "Sample Product", price = 1000.0, imageUrl = "")
-					//    onProductAddedToCart(dummyProduct)
-					// }) {
-					//    Text("Add to Cart")
-					// }
 				}
 			}
 		}
