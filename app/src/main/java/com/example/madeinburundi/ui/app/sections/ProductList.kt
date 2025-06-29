@@ -50,7 +50,6 @@ import androidx.navigation.NavHostController
 import com.example.madeinburundi.R
 import com.example.madeinburundi.data.CartItem
 import com.example.madeinburundi.data.CartStorage
-import com.example.madeinburundi.data.Company
 import com.example.madeinburundi.ui.app.nav.NavDestinations
 
 @Composable
@@ -153,7 +152,7 @@ fun ProductCard(
 				horizontalArrangement = Arrangement.SpaceBetween
 			) {
 				Text(
-					text = "${"%,.0f".format(product.price)} Units",
+					text = "${"%,.0f".format(product.price)} FC",
 					style = MaterialTheme.typography.titleMedium,
 					fontWeight = FontWeight.ExtraBold,
 					color = MaterialTheme.colorScheme.primary

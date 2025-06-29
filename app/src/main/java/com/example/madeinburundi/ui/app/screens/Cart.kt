@@ -9,8 +9,10 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
@@ -62,7 +64,7 @@ fun CartScreen(
             }
         }
     } else {
-        Column(modifier = modifier.fillMaxSize()) {
+        Column(modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
             LazyColumn(
                 modifier = Modifier
                     .weight(1f)
@@ -101,49 +103,45 @@ fun CheckoutSummarySection(
     modifier: Modifier = Modifier,
     isLoading: Boolean = false
 ) {
-    Surface( // You can keep the Surface for elevation and distinct background if desired
-        modifier = modifier.fillMaxWidth(),
-        shadowElevation = 4.dp, // Reduced elevation slightly, or remove if not needed
-        color = MaterialTheme.colorScheme.surfaceContainer // Or Color.Transparent if no distinct background
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 12.dp)
     ) {
-        Column(
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
+        Row(
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = "Total:",
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 18.sp,
-                    style = MaterialTheme.typography.titleMedium // Using theme typography
+            Text(
+                text = "Total:",
+                fontWeight = FontWeight.Bold,
+                fontSize = 18.sp,
+                style = MaterialTheme.typography.titleMedium // Using theme typography
+            )
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(
+                text = "%,.0f FC".format(totalAmount), // Formatting the total
+                fontWeight = FontWeight.Bold,
+                fontSize = 18.sp,
+                color = GreenMIB, // Your theme color
+                style = MaterialTheme.typography.titleMedium.copy(color = GreenMIB)
+            )
+        }
+        Spacer(modifier = Modifier.height(16.dp))
+        OutlinedButton(
+            onClick = onCheckoutClick,
+            enabled = !isLoading && totalAmount > 0, // Disable if loading or total is zero
+            contentPadding = PaddingValues(vertical = 14.dp),
+            modifier = Modifier.fillMaxWidth(),
+            colors = ButtonDefaults.buttonColors(containerColor = GreenMIB) // Your theme color
+        ) {
+            if (isLoading) {
+                CircularProgressIndicator(
+                    color = Color.White, // Or MaterialTheme.colorScheme.onPrimary
+                    modifier = Modifier.size(20.dp),
+                    strokeWidth = 2.dp
                 )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    text = "%,.0f Units".format(totalAmount), // Formatting the total
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 18.sp,
-                    color = GreenMIB, // Your theme color
-                    style = MaterialTheme.typography.titleMedium.copy(color = GreenMIB)
-                )
-            }
-            Spacer(modifier = Modifier.height(16.dp))
-            Button(
-                onClick = onCheckoutClick,
-                enabled = !isLoading && totalAmount > 0, // Disable if loading or total is zero
-                contentPadding = PaddingValues(vertical = 14.dp),
-                modifier = Modifier.fillMaxWidth(),
-                colors = ButtonDefaults.buttonColors(containerColor = GreenMIB) // Your theme color
-            ) {
-                if (isLoading) {
-                    CircularProgressIndicator(
-                        color = Color.White, // Or MaterialTheme.colorScheme.onPrimary
-                        modifier = Modifier.size(20.dp),
-                        strokeWidth = 2.dp
-                    )
-                } else {
-                    Text("Passer la commande", color = Color.White) // Ensure text color contrasts with button
-                }
+            } else {
+                Text("Passer la commande", color = Color.White) // Ensure text color contrasts with button
             }
         }
     }
@@ -191,7 +189,7 @@ fun CartListItem(
                         color = Color.Gray // Consider MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Text(
-                        text = "%,.0f Units".format(cartItem.product.price), // Ensure price is Double/Float
+                        text = "%,.0f FC".format(cartItem.product.price), // Ensure price is Double/Float
                         fontWeight = FontWeight.SemiBold,
                         color = GreenMIB, // Your theme color
                         fontSize = 15.sp
@@ -230,14 +228,14 @@ fun CartListItem(
                 )
                 Spacer(modifier = Modifier.weight(1f)) // Pushes subtotal to the end
                 Text(
-                    text = "Sous-total: %,.0f Units".format(cartItem.product.price * cartItem.quantity),
+                    text = "Sous-total: %,.0f FC".format(cartItem.product.price * cartItem.quantity),
                     fontWeight = FontWeight.SemiBold,
                     color = GreenMIB, // Your theme color
                     style = MaterialTheme.typography.bodyMedium // Example of using theme typography
                 )
-            } // End of second Row
-        } // End of Column in Card
-    } // End of Card
+            }
+        }
+    }
 }
 
 @Composable
@@ -268,58 +266,6 @@ fun SmallIconButton(
                 contentDescription = contentDescription,
                 tint = tint
             )
-        }
-    }
-}
-
-@Composable
-fun CartScreenBottomBar(
-    totalAmount: Double,
-    onCheckoutClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    isLoading: Boolean = false
-) {
-    Surface(
-        modifier = modifier.fillMaxWidth(),
-        shadowElevation = 8.dp,
-        color = MaterialTheme.colorScheme.surfaceContainer
-    ) {
-        Column(
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = "Total:",
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 18.sp
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    text = "$totalAmount Units",
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 18.sp,
-                    color = GreenMIB
-                )
-            }
-            Spacer(modifier = Modifier.height(16.dp))
-            Button(
-                onClick = onCheckoutClick,
-                enabled = !isLoading,
-                contentPadding = PaddingValues(vertical = 14.dp),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                if (isLoading) {
-                    CircularProgressIndicator(
-                        color = Color.White,
-                        modifier = Modifier.size(20.dp),
-                        strokeWidth = 2.dp
-                    )
-                } else {
-                    Text("Passer la commande")
-                }
-            }
         }
     }
 }

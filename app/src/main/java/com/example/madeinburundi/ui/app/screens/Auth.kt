@@ -1,5 +1,6 @@
 package com.example.madeinburundi.ui.app.screens
 
+import android.widget.Toast
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -37,6 +38,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
@@ -49,21 +51,30 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.madeinburundi.R
+import com.example.madeinburundi.data.AuthRepo
+import com.example.madeinburundi.data.UserRegister
 //import com.example.madeinburundi.model.auth.AuthRepository
 //import com.example.madeinburundi.model.auth.LoginRequest
 //import com.example.madeinburundi.ui.theme.blueVt
 import com.example.madeinburundi.ui.app.components.*
 import com.example.madeinburundi.ui.theme.GreenMIB
+import kotlinx.coroutines.launch
 
 
 @Composable
-fun AuthScreen(modifier: Modifier, onLogin: ()->Unit) {
+fun AuthScreen(modifier: Modifier, onBackClick: ()->Unit, onLogin: ()->Unit) {
 	var isLogin by rememberSaveable { mutableStateOf(true) }
 	var fullName by rememberSaveable { mutableStateOf("") }
 	var phone by rememberSaveable { mutableStateOf("") }
 	var address by rememberSaveable { mutableStateOf("")}
 	var password by rememberSaveable { mutableStateOf("") }
 	var passwordVisible by rememberSaveable { mutableStateOf(false) }
+	var sapor by rememberSaveable { mutableStateOf(false) }
+	var resText by rememberSaveable { mutableStateOf("") }
+	var isLoading by rememberSaveable { mutableStateOf(false) }
+	val coroutineScope = rememberCoroutineScope()
+	val context = LocalContext.current
+	
 	Column(
 		modifier = Modifier
 			.fillMaxSize()
@@ -90,7 +101,7 @@ fun AuthScreen(modifier: Modifier, onLogin: ()->Unit) {
 			)
 		)
 		Spacer(modifier = Modifier.height(8.dp))
-//		SmallText(text = resultText, color = if(sapor) Color.Red else Color.Green)
+		SmallText(text = resText, color = if(sapor) Color.Red else GreenMIB)
 		Column(
 			modifier = modifier
 				.fillMaxWidth()
@@ -103,7 +114,7 @@ fun AuthScreen(modifier: Modifier, onLogin: ()->Unit) {
 					onValueChange = { fullName = it },
 					label = "Nom complet",
 					leadingIconVector = Icons.Filled.Person,
-					keyboardType = KeyboardType.Phone,
+					keyboardType = KeyboardType.Text,
 					imeAction = ImeAction.Next
 				)
 			}
@@ -158,14 +169,54 @@ fun AuthScreen(modifier: Modifier, onLogin: ()->Unit) {
 		Spacer(modifier = Modifier.height(16.dp))
 		Button(
 			onClick = { if(isLogin) {
-				//redirect him to home
+				isLoading = true
+				coroutineScope.launch {
+					try {
+						val data = AuthRepo.loginUser(phone, password)
+						val access = data.access
+						val refresh = data.refresh
+						if(access.isNotEmpty() && refresh.isNotEmpty()) {
+							resText = "Connexion réussie"
+						}else{
+							resText = "Erreur de connexion"
+						}
+					}catch(e: Exception) {
+						Toast.makeText(context, "Erreur:${e.message}", Toast.LENGTH_SHORT).show()
+					}finally{
+						isLoading = false
+					}
+				}
+			}else{
+				isLoading = true
+				coroutineScope.launch {
+					try {
+						val  success = AuthRepo.registerUser(fullName, phone, password)
+						if(success) {
+							resText = "Compte crée avec succes"
+						}else {
+							resText = "Une erreur est survenue."
+						}
+					}catch(e:Exception) {
+						resText = "Une erreur est survenue"
+					}finally {
+						fullName = ""
+						phone = ""
+						password = ""
+						isLoading = false
+					}
+				}
+				
 			} },
 			modifier = Modifier
 				.fillMaxWidth()
 				.padding(horizontal = 24.dp),
 			//shape = RoundedCornerShape(2.dp)
 		){
-			Text(text = if(isLogin) "Connexion" else "Créer un compte")
+			if(isLoading) {
+				Text(text = "En cours ...")
+			}else{
+				Text(text = if(isLogin) "Connexion" else "Créer un compte")
+			}
 		}
 		Spacer(modifier = Modifier.height(8.dp))
 		Row(

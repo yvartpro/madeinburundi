@@ -47,17 +47,6 @@ data class Customer(
 	val password: String
 )
 
-
-
-// (Customer data class should be here or imported)
-// data class Customer(
-//    val id: Int,
-//    val fullName: String,
-//    val phoneNumber: String,
-//    val address: String,
-//    val password: String // For a real app, this should be handled securely, not stored directly
-// )
-
 @Composable
 fun ProfileScreen(
 	customer: Customer,
@@ -72,18 +61,15 @@ fun ProfileScreen(
 	var fullNameState by remember(customer.fullName) { mutableStateOf(customer.fullName) }
 	var phoneNumberState by remember(customer.phoneNumber) { mutableStateOf(customer.phoneNumber) }
 	var addressState by remember(customer.address) { mutableStateOf(customer.address) }
-	// For password, it's better not to pre-fill it in edit mode unless it's a "change password" flow
 	var passwordState by remember { mutableStateOf("") } // Start empty for new password
 	var passwordVisible by remember { mutableStateOf(false) }
 	
-	// This LaunchedEffect will reset the fields if 'isEditMode' changes from true to false (cancel)
-	// or if the customer object itself changes externally while not in edit mode.
 	LaunchedEffect(key1 = customer, key2 = isEditMode) {
 		if (!isEditMode) {
 			fullNameState = customer.fullName
 			phoneNumberState = customer.phoneNumber
 			addressState = customer.address
-			passwordState = "" // Clear password field when not in edit mode or when customer changes
+			passwordState = ""
 		}
 	}
 	
@@ -114,7 +100,7 @@ fun ProfileScreen(
 			ProfileTextField(
 				value = fullNameState,
 				onValueChange = { fullNameState = it },
-				label = "Full Name",
+				label = "Nom complet",
 				leadingIconVector = Icons.Filled.Person,
 				keyboardType = KeyboardType.Text,
 				imeAction = ImeAction.Next
@@ -122,7 +108,7 @@ fun ProfileScreen(
 			ProfileTextField(
 				value = phoneNumberState,
 				onValueChange = { phoneNumberState = it },
-				label = "Phone Number",
+				label = "Numero de tétéphone",
 				leadingIconVector = Icons.Filled.Phone,
 				keyboardType = KeyboardType.Phone,
 				imeAction = ImeAction.Next
@@ -130,7 +116,7 @@ fun ProfileScreen(
 			ProfileTextField(
 				value = addressState,
 				onValueChange = { addressState = it },
-				label = "Address",
+				label = "Adresse",
 				leadingIconVector = Icons.Filled.LocationOn,
 				keyboardType = KeyboardType.Text,
 				imeAction = ImeAction.Next
@@ -138,7 +124,7 @@ fun ProfileScreen(
 			ProfileTextField(
 				value = passwordState,
 				onValueChange = { passwordState = it },
-				label = "New Password", // Assuming this is for changing password
+				label = "Mot de passe",
 				leadingIconVector = Icons.Filled.Lock,
 				visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
 				trailingIcon = {
@@ -150,72 +136,55 @@ fun ProfileScreen(
 				keyboardType = KeyboardType.Password,
 				imeAction = ImeAction.Done,
 				isSensitive = true,
-				placeholderText = "Enter new password (optional)"
+				placeholderText = "Nouveau mot de passe (facultatif)"
 			)
-			// Consider adding a "Confirm Password" field in a real app
-			// And also "Current Password" if needed for verification.
-			
 			Spacer(modifier = Modifier.height(16.dp))
 			
-			// Save Button (you might place this in your Scaffold's actions)
 			Button(
 				onClick = {
 					val updatedCustomer = customer.copy(
 						fullName = fullNameState.trim(),
 						phoneNumber = phoneNumberState.trim(),
 						address = addressState.trim(),
-						// Only update password if a new one is entered.
-						// IMPORTANT: In a real app, hash the password before saving!
 						password = if (passwordState.isNotBlank()) passwordState else customer.password
 					)
 					onUpdateProfile(updatedCustomer)
-					isEditMode = false // Switch back to view mode
+					isEditMode = false
 				},
 				modifier = Modifier.fillMaxWidth()
 			) {
 				Icon(Icons.Filled.Add, contentDescription = "Save Icon", modifier = Modifier.size(ButtonDefaults.IconSize))
 				Spacer(Modifier.size(ButtonDefaults.IconSpacing))
-				Text("Save Changes")
+				Text("Enregistrer")
 			}
 			
 			// Cancel Button
 			OutlinedButton(
 				onClick = {
 					isEditMode = false
-					// States will be reset by LaunchedEffect
 				},
 				modifier = Modifier.fillMaxWidth()
 			) {
-				Text("Cancel")
+				Text("Annuler")
 			}
 			
 		} else {
-			// --- View Mode ---
-			ProfileInfoItem(label = "Full Name", value = customer.fullName, icon = Icons.Filled.Person)
-			ProfileInfoItem(label = "Phone Number", value = customer.phoneNumber, icon = Icons.Filled.Phone)
-			ProfileInfoItem(label = "Address", value = customer.address, icon = Icons.Filled.LocationOn)
-			// Password is not displayed for security.
-			// You might offer a "Change Password" option that navigates to a secure screen.
-			
+			ProfileInfoItem(label = "Nom complet", value = customer.fullName, icon = Icons.Filled.Person)
+			ProfileInfoItem(label = "Numéro de téléphone", value = customer.phoneNumber, icon = Icons.Filled.Phone)
+			ProfileInfoItem(label = "Adresse", value = customer.address, icon = Icons.Filled.LocationOn)
 			Spacer(modifier = Modifier.height(24.dp))
-			
-			// Edit Button (If you prefer to have the edit button within the content)
-			// Alternatively, this button could be in your Scaffold's FloatingActionButton or TopAppBar actions.
 			Button(
 				onClick = { isEditMode = true },
 				modifier = Modifier.fillMaxWidth()
 			) {
 				Icon(Icons.Filled.Edit, contentDescription = "Edit Icon", modifier = Modifier.size(ButtonDefaults.IconSize))
 				Spacer(Modifier.size(ButtonDefaults.IconSpacing))
-				Text("Edit Profile")
+				Text("Modifier le Profil")
 			}
 		}
 	}
 }
 
-/**
- * A reusable Composable to display a single piece of profile information in view mode.
- */
 @Composable
 fun ProfileInfoItem(
 	label: String,
@@ -253,18 +222,11 @@ fun ProfileInfoItem(
 	HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
 }
 
-/**
- * A reusable OutlinedTextField for profile editing.
- */
-
-
-// --- Preview Section ---
-
 // Dummy Customer data for preview
 val defaultCustomer = Customer(
 	id = 1,
-	fullName = "Jean De Dieu Ndayisenga",
-	phoneNumber = "+257 61 000 000",
-	address = "Bujumbura, Burundi",
-	password = "verysecurepassword" // Only for preview, don't do this in real app state
+	fullName = "Mwanda Aimé-Gérard",
+	phoneNumber = "+243 860 894 209",
+	address = "Uvira, Kilomoni",
+	password = "verysecurepassword"
 )

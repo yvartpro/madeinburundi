@@ -10,18 +10,18 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons // Make sure this is present
-import androidx.compose.material.icons.filled.ShoppingCart // For CartBadge
-import androidx.compose.material.icons.automirrored.filled.ArrowBack // For TopAppBar
-import androidx.compose.material.icons.filled.Search // For TopAppBar
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ShoppingCart
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Badge
-import androidx.compose.material3.BadgedBox // For CartBadge
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar // For BottomBar
-import androidx.compose.material3.NavigationBarItem // For BottomBar
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -51,14 +51,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.VisualTransformation
 import com.example.madeinburundi.ui.app.sections.Product
 import com.example.madeinburundi.R
 import com.example.madeinburundi.ui.app.components.PageStructure
 import com.example.madeinburundi.ui.app.screens.AuthScreen
 import com.example.madeinburundi.data.CartItem
 import com.example.madeinburundi.data.CartStorage
+import com.example.madeinburundi.ui.app.components.InputField
 import com.example.madeinburundi.ui.app.screens.CartScreen
-import com.example.madeinburundi.ui.app.screens.CartScreenBottomBar
 import com.example.madeinburundi.ui.app.screens.CheckoutSummaryDialog
 import com.example.madeinburundi.ui.app.screens.CompanyScreen
 import com.example.madeinburundi.ui.app.screens.HomeScreen
@@ -81,10 +83,10 @@ object NavDestinations {
 data class BottomNavItem(val label: String, @DrawableRes val icon: Int, val route: String)
 
 val bottomNavItems = listOf(
-	BottomNavItem("Home", R.drawable.home, NavDestinations.HOME),
-	BottomNavItem("Companies", R.drawable.business, NavDestinations.COMPANIES),
-	BottomNavItem("Cart", R.drawable.shopping_cart, NavDestinations.CART),
-	BottomNavItem("Profile", R.drawable.person, NavDestinations.PROFILE)
+	BottomNavItem("Acceuil", R.drawable.home, NavDestinations.HOME),
+	BottomNavItem("Business", R.drawable.business, NavDestinations.COMPANIES),
+	BottomNavItem("Pannier", R.drawable.shopping_cart, NavDestinations.CART),
+	BottomNavItem("Profil", R.drawable.person, NavDestinations.PROFILE)
 )
 
 // --- Navigation Helper Functions (Define if not already present) ---
@@ -122,25 +124,21 @@ fun EcommerceApp(modifier: Modifier = Modifier) {
 		if (existingItemIndex != -1) {
 			val currentItem = cartState[existingItemIndex]
 			cartState[existingItemIndex] = currentItem.copy(quantity = currentItem.quantity + 1)
-			// Toast.makeText(context, "${product.name} quantity increased.", Toast.LENGTH_SHORT).show()
 		} else {
-			// Create a unique ID for the CartItem, e.g., using product ID and timestamp or UUID
 			val newCartItemId = "${product.id}_${System.currentTimeMillis()}"
 			cartState.add(CartItem(id = newCartItemId, prodId = product.id, product = product, quantity = 1))
-			//Toast.makeText(context, "${product.name} added to cart.", Toast.LENGTH_SHORT).show()
 		}
 		// Save after any modification
 		try {
 			val success = CartStorage.saveCart(context, cartState.toList())
 			if (success) {
-				Log.d("CartStorage", "Cart saved successfully. Items: ${cartState.size}")
-				Toast.makeText(context, "Ajout.", Toast.LENGTH_SHORT).show()
+				Toast.makeText(context, "Ajouté", Toast.LENGTH_SHORT).show()
 			} else {
-				Toast.makeText(context, "Error saving cart.", Toast.LENGTH_SHORT).show()
+				Toast.makeText(context, "Erreur.", Toast.LENGTH_SHORT).show()
 			}
 		} catch (e: Exception) {
 			e.printStackTrace()
-			Toast.makeText(context, "Exception while saving cart.", Toast.LENGTH_SHORT).show()
+			Toast.makeText(context, "Erreur.", Toast.LENGTH_SHORT).show()
 		}
 	}
 	val cartItems = remember { mutableStateListOf<CartItem>() }
@@ -191,38 +189,27 @@ fun EcommerceApp(modifier: Modifier = Modifier) {
 		isCheckingOut = true
 		//val customerId = defaultCustomer.id // Example
 		val summaryLines = mutableListOf<String>()
-		summaryLines.add("Order Confirmation")
+		summaryLines.add("Confirmation d'achat")
 		summaryLines.add("====================")
 		summaryLines.add("--------------------")
 		cartItems.forEach { item ->
-			summaryLines.add("Product: ${item.product.name}")
+			summaryLines.add("Produit: ${item.product.name}")
 			summaryLines.add(
-				"  Qty: ${item.quantity} x ${"%,.0f".format(item.product.price)} Units = ${"%,.0f".format(item.product.price * item.quantity)} FBU"
+				"  Qty: ${item.quantity} x ${"%,.0f".format(item.product.price)} FC = ${"%,.0f".format(item.product.price * item.quantity)} FC"
 			)
 		}
 		summaryLines.add("--------------------")
-		summaryLines.add("Grand Total Paid: ${"%,.0f".format(grandTotal)} Units")
+		summaryLines.add("Total a payer: ${"%,.0f".format(grandTotal)} FC")
 		checkoutSummaryMessage = summaryLines.joinToString("\n")
 		showCheckoutDialog = true
 		isCheckingOut = false
 	}
-	
-	/*val onProductAddedToCart: (Product) -> Unit = { product ->
-		val existingItem = cartItemsState.find { it.product.id == product.id }
-		if (existingItem != null) {
-			handleIncreaseQuantity(existingItem.product.id)
-		} else {
-			cartItemsState.add(CartItem(product.id, product.id.hashCode(), product, 1))
-		}
-	}*/
 	
 	val generalScrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior(rememberTopAppBarState())
 	val cartScreenScrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
 
 	Scaffold(
 		modifier = Modifier.nestedScroll(
-			 //if (currentRoute == NavDestinations.CART) cartScreenScrollBehavior.nestedScrollConnection else
-				//generalScrollBehavior.nestedScrollConnection
 			cartScreenScrollBehavior.nestedScrollConnection
 		),
 		topBar = {
@@ -235,7 +222,7 @@ fun EcommerceApp(modifier: Modifier = Modifier) {
 					when (currentRoute) {
 						"cart" -> Text("Votre pannier")
 						"search" -> Text("Recherche")
-						"category" -> Text("Categories")
+						"category" -> Text("Catégories")
 						"product" -> Text("Produit")
 						else -> {
 							Image(painter = painterResource(id = R.drawable.logo), contentDescription = "Logo")
@@ -284,7 +271,7 @@ fun EcommerceApp(modifier: Modifier = Modifier) {
 	) { innerPadding ->
 		AppNavigationHost(
 			navController = navController,
-			modifier = Modifier.padding(innerPadding), // Pass the padding to NavHost
+			modifier = Modifier.padding(innerPadding),
 			cartItems = cartItems,
 			grandTotal = grandTotal,
 			isCheckingOut = isCheckingOut,
@@ -301,8 +288,8 @@ fun EcommerceApp(modifier: Modifier = Modifier) {
 			checkoutMessage = checkoutSummaryMessage,
 			onDismiss = { showCheckoutDialog = false },
 			onConfirm = {
-				handleClearCart() // Clear cart after confirming checkout
-				showCheckoutDialog = false // Dismiss the dialog
+				handleClearCart()
+				showCheckoutDialog = false
 				navController.navigate(NavDestinations.HOME) {
 					popUpTo(NavDestinations.CART) { inclusive = true }
 					launchSingleTop = true
@@ -328,6 +315,7 @@ fun AppNavigationHost(
 	onProductAddedToCart: (product: Product) -> Unit,
 	
 ) {
+	var query by remember { mutableStateOf("") }
 	NavHost(
 		navController = navController,
 		startDestination = NavDestinations.HOME,
@@ -343,7 +331,6 @@ fun AppNavigationHost(
 		composable(NavDestinations.COMPANIES) {
 			CompanyScreen(
 				onCompanySelected = {  }
-				// navController = navController
 			)
 		}
 		composable(NavDestinations.CART) {
@@ -362,7 +349,7 @@ fun AppNavigationHost(
 		}
 		composable(NavDestinations.PROFILE) {
 			ProfileScreen(
-				customer = defaultCustomer, // Ensure defaultCustomer is accessible and correctly typed
+				customer = defaultCustomer,
 				onUpdateProfile = { navController.popBackStack() },
 				onLogout = {
 					navController.navigate(NavDestinations.AUTH) {
@@ -380,16 +367,25 @@ fun AppNavigationHost(
 			)
 		}
 		composable(NavDestinations.AUTH) {
-			AuthScreen(modifier = Modifier, onLogin = {})
+			AuthScreen(
+				modifier = Modifier,
+				onLogin = {},
+				onBackClick = { navController.navigate(NavDestinations.HOME)}
+			)
 		}
 		composable(NavDestinations.SEARCH) {
 			PageStructure {
 				Column(modifier = Modifier
 					.fillMaxSize()
-					.padding(16.dp)) { // Example content
+					.padding(16.dp)) {
 					Text("This is the Search Page Content area.")
-					com.example.madeinburundi.data.CartScreen()
-					// Add TextField for search input, list for results etc.
+					InputField(
+						modifier = modifier,
+						value = query,
+						onValueChange = { query = it},
+						labelText = "Rechercher...", keyboardType = KeyboardType.Text,
+						visualTransformation = VisualTransformation.None
+						)
 				}
 			}
 		}

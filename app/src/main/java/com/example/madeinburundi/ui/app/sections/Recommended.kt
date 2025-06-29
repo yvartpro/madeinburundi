@@ -22,11 +22,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.madeinburundi.data.ProductRepo
 import com.example.madeinburundi.R
+import com.example.madeinburundi.data.Product
 
 
 @Composable
-fun Recommended(products: List<Product>) {
-    var products by remember { mutableStateOf<List<com.example.madeinburundi.data.Product>>(emptyList()) }
+fun Recommended() {
+    var products by remember { mutableStateOf<List<Product>>(emptyList()) }
     suspend fun getProducts() {
         products = ProductRepo.getProducts()
     }
@@ -76,7 +77,7 @@ fun ProductItem(product: com.example.madeinburundi.data.Product) {
             modifier = Modifier.fillMaxWidth()
         ) {
             Text(text = product.name, fontSize = 12.sp)
-            Text(text = "${product.price} Units", fontSize = 12.sp,  color = Color.Gray)
+            Text(text = "${product.price} FC", fontSize = 12.sp,  color = Color.Gray)
             Text(text = product.company.companyName, fontSize = 12.sp, color = Color.DarkGray)
         }
     }

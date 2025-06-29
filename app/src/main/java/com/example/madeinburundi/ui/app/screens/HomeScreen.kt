@@ -48,7 +48,7 @@ fun HomeScreen(onAddToCart: (product: Product) -> Unit, cartItems: MutableList<C
 			ProductImageRow()
 		}
 		ProductSection(title = "Recommendés") {
-			Recommended(products = products)
+			Recommended()
 		}
 		ProductSection(title = "Produits") {
 			ProductList(products = products, onAddToCart, cartItems, navController)

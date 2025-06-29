@@ -7,7 +7,6 @@ import io.ktor.utils.io.core.use
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import org.junit.Test
-import com.example.madeinburundi.data.Company
 import org.junit.Assert.*
 import com.example.madeinburundi.R
 

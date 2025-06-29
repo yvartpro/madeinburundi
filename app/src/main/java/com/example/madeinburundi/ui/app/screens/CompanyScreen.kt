@@ -43,12 +43,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.example.madeinburundi.R // Assuming your R file is here for drawables
-import com.example.madeinburundi.api.RetrofitClient
 import com.example.madeinburundi.data.CompanyRepo
+import com.example.madeinburundi.data.Company
 import com.example.madeinburundi.ui.theme.MadeInBurundiTheme
 import kotlinx.coroutines.delay // For simulating network delay
-
-import com.example.madeinburundi.data.Company // Import the data layer Company
 
 @Composable
 fun CompanyScreen(
