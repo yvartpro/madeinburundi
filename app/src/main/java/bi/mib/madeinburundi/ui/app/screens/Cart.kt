@@ -2,7 +2,7 @@ package bi.mib.madeinburundi.ui.app.screens
 
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.border
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -153,12 +153,12 @@ fun CartListItem(
 ) {
 	Card(
 		modifier = Modifier.fillMaxWidth(),
-		shape = RoundedCornerShape(6.dp),
-		elevation = CardDefaults.cardElevation(defaultElevation = 2.dp, hoveredElevation = 4.dp),
-		colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)
+		shape = RoundedCornerShape(16.dp),
+		elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+		colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
 	) {
-		Column {
-			Row(verticalAlignment = Alignment.Top, modifier = Modifier.padding(8.dp)) {
+		Column(modifier = Modifier.padding(12.dp)) {
+			Row(verticalAlignment = Alignment.CenterVertically) {
 				AsyncImage(
 					model = cartItem.product.imageUrl,
 					contentDescription = cartItem.product.name,
@@ -166,11 +166,10 @@ fun CartListItem(
 					placeholder = painterResource(R.drawable.shopping_cart),
 					error = painterResource(R.drawable.shopping_cart),
 					modifier = Modifier
-						.size(64.dp)
-						.clip(RoundedCornerShape(8.dp))
-						.border(1.dp, Color.LightGray, RoundedCornerShape(8.dp))
+						.size(72.dp)
+						.clip(RoundedCornerShape(12.dp))
 				)
-				Spacer(modifier = Modifier.width(12.dp))
+				Spacer(modifier = Modifier.width(16.dp))
 				Column(modifier = Modifier.weight(1f)) {
 					Text(
 						text = cartItem.product.name,
@@ -179,14 +178,17 @@ fun CartListItem(
 						maxLines = 1,
 						overflow = TextOverflow.Ellipsis
 					)
-					Text(
-						text = cartItem.product.companyName,
-						fontSize = 13.sp,
-						color = Color.Gray
-					)
+					if (cartItem.product.companyName.isNotBlank()) {
+						Text(
+							text = cartItem.product.companyName,
+							fontSize = 13.sp,
+							color = MaterialTheme.colorScheme.onSurfaceVariant
+						)
+					}
+					Spacer(modifier = Modifier.height(4.dp))
 					Text(
 						text = "%,.0f FC".format(cartItem.product.price),
-						fontWeight = FontWeight.SemiBold,
+						fontWeight = FontWeight.Bold,
 						color = GreenMIB,
 						fontSize = 15.sp
 					)
@@ -195,34 +197,43 @@ fun CartListItem(
 					Icon(
 						imageVector = Icons.Default.Delete,
 						contentDescription = "Supprimer",
-						tint = MaterialTheme.colorScheme.error
+						tint = MaterialTheme.colorScheme.error.copy(alpha = 0.8f)
 					)
 				}
 			}
+			Spacer(modifier = Modifier.height(12.dp))
 			Row(
 				verticalAlignment = Alignment.CenterVertically,
-				modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp).fillMaxWidth()
+				modifier = Modifier.fillMaxWidth()
 			) {
-				SmallIconButton(
-					onClick = onDecreaseQuantity,
-					iconRes = R.drawable.remove,
-					contentDescription = "Diminuer"
-				)
-				Text(
-					text = cartItem.quantity.toString(),
-					modifier = Modifier.padding(horizontal = 12.dp),
-					fontWeight = FontWeight.Bold,
-					style = MaterialTheme.typography.bodyLarge
-				)
-				SmallIconButton(
-					onClick = onIncreaseQuantity,
-					iconVector = Icons.Default.Add,
-					contentDescription = "Augmenter"
-				)
+				Row(
+					verticalAlignment = Alignment.CenterVertically,
+					modifier = Modifier
+						.clip(RoundedCornerShape(50))
+						.background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
+						.padding(horizontal = 8.dp, vertical = 4.dp)
+				) {
+					SmallIconButton(
+						onClick = onDecreaseQuantity,
+						iconRes = R.drawable.remove,
+						contentDescription = "Diminuer"
+					)
+					Text(
+						text = cartItem.quantity.toString(),
+						modifier = Modifier.padding(horizontal = 12.dp),
+						fontWeight = FontWeight.Bold,
+						style = MaterialTheme.typography.bodyMedium
+					)
+					SmallIconButton(
+						onClick = onIncreaseQuantity,
+						iconVector = Icons.Default.Add,
+						contentDescription = "Augmenter"
+					)
+				}
 				Spacer(modifier = Modifier.weight(1f))
 				Text(
-					text = "Sous-total: %,.0f FC".format(cartItem.product.price * cartItem.quantity),
-					fontWeight = FontWeight.SemiBold,
+					text = "Total: %,.0f FC".format(cartItem.product.price * cartItem.quantity),
+					fontWeight = FontWeight.Bold,
 					color = GreenMIB,
 					style = MaterialTheme.typography.bodyMedium
 				)

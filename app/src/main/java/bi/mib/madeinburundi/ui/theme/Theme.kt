@@ -1,46 +1,37 @@
 package bi.mib.madeinburundi.ui.theme
 
-import android.app.Activity
-import android.os.Build
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalContext
-
-private val DarkColorScheme = darkColorScheme(
-	primary = GreenMIB,
-	secondary = PurpleGrey80,
-	tertiary = Pink80
-)
+import androidx.compose.ui.graphics.Color
 
 private val LightColorScheme = lightColorScheme(
 	primary = GreenMIB,
-	secondary = PurpleGrey40,
-	tertiary = Pink40
+	onPrimary = AppSurface,
+	primaryContainer = GreenMIBSoft,
+	onPrimaryContainer = GreenMIBDark,
+	secondary = GreenMIBDark,
+	onSecondary = AppSurface,
+	tertiary = Pink40,
+	background = AppBackground,
+	onBackground = AppText,
+	surface = AppSurface,
+	onSurface = AppText,
+	surfaceVariant = GreenMIBSoft,
+	onSurfaceVariant = AppMuted,
+	outline = AppBorder,
+	outlineVariant = AppBorder.copy(alpha = 0.7f),
+	error = Color(0xFFBA1A1A)
 )
 
 @Composable
 fun MadeInBurundiTheme(
-	darkTheme: Boolean = isSystemInDarkTheme(),
-	dynamicColor: Boolean = true,
+	// Brand colors are fixed; system wallpaper colors must not replace the green theme.
+	dynamicColor: Boolean = false,
 	content: @Composable () -> Unit
 ) {
-	val colorScheme = when {
-		dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-			val context = LocalContext.current
-			if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-		}
-
-		darkTheme -> DarkColorScheme
-		else -> LightColorScheme
-	}
-
 	MaterialTheme(
-		colorScheme = colorScheme,
+		colorScheme = LightColorScheme,
 		typography = Typography,
 		content = content
 	)

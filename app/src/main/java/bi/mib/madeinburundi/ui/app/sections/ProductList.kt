@@ -8,7 +8,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -30,6 +30,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
 import bi.mib.madeinburundi.R
 import bi.mib.madeinburundi.data.Product
@@ -44,13 +45,13 @@ fun ProductList(
 	Column(
 		modifier = Modifier
 			.fillMaxWidth()
-			.padding(horizontal = 8.dp),
-		verticalArrangement = Arrangement.spacedBy(8.dp)
+			.padding(horizontal = 16.dp),
+		verticalArrangement = Arrangement.spacedBy(16.dp)
 	) {
 		products.chunked(2).forEach { rowItems ->
 			Row(
 				modifier = Modifier.fillMaxWidth(),
-				horizontalArrangement = Arrangement.spacedBy(12.dp)
+				horizontalArrangement = Arrangement.spacedBy(16.dp)
 			) {
 				rowItems.forEach { product ->
 					ProductCard(
@@ -79,9 +80,9 @@ fun ProductCard(
 		modifier = modifier
 			.width(IntrinsicSize.Max)
 			.clickable { onProductClick(product) },
-		shape = RoundedCornerShape(4.dp),
+		shape = RoundedCornerShape(16.dp),
 		colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-		elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+		elevation = CardDefaults.cardElevation(defaultElevation = 1.dp, pressedElevation = 4.dp)
 	) {
 		Column(modifier = Modifier.padding(12.dp)) {
 			AsyncImage(
@@ -93,26 +94,29 @@ fun ProductCard(
 				modifier = Modifier
 					.fillMaxWidth()
 					.aspectRatio(1f)
-					.clip(RoundedCornerShape(4.dp))
+					.clip(RoundedCornerShape(12.dp))
 			)
-			Spacer(modifier = Modifier.heightIn(min = 8.dp))
+			Spacer(modifier = Modifier.height(12.dp))
 			Text(
 				text = product.name,
 				style = MaterialTheme.typography.titleSmall,
 				fontWeight = FontWeight.Bold,
 				maxLines = 2,
-				overflow = TextOverflow.Ellipsis
+				overflow = TextOverflow.Ellipsis,
+				fontSize = 15.sp
 			)
 			if (product.companyName.isNotBlank()) {
+				Spacer(modifier = Modifier.height(2.dp))
 				Text(
 					text = product.companyName,
 					style = MaterialTheme.typography.bodySmall,
 					color = MaterialTheme.colorScheme.onSurfaceVariant,
 					maxLines = 1,
-					overflow = TextOverflow.Ellipsis
+					overflow = TextOverflow.Ellipsis,
+					fontSize = 12.sp
 				)
 			}
-			Spacer(modifier = Modifier.heightIn(min = 8.dp))
+			Spacer(modifier = Modifier.height(12.dp))
 			Row(
 				modifier = Modifier.fillMaxWidth(),
 				verticalAlignment = Alignment.CenterVertically,
@@ -122,7 +126,8 @@ fun ProductCard(
 					text = "${"%,.0f".format(product.price)} FC",
 					style = MaterialTheme.typography.titleMedium,
 					fontWeight = FontWeight.ExtraBold,
-					color = MaterialTheme.colorScheme.primary
+					color = MaterialTheme.colorScheme.primary,
+					fontSize = 16.sp
 				)
 				FilledIconButton(
 					onClick = { onAddToCart(product) },
@@ -136,7 +141,7 @@ fun ProductCard(
 					Icon(
 						painter = painterResource(id = R.drawable.add_to_cart),
 						contentDescription = "Ajouter ${product.name} au panier",
-						modifier = Modifier.size(20.dp)
+						modifier = Modifier.size(18.dp)
 					)
 				}
 			}

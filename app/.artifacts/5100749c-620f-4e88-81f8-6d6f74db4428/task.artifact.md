@@ -1,0 +1,5 @@
+- `[ ]` 1. Review and refine Home Discover screen (header, search bar, promotional banner, category chips, product grid)
+- `[ ]` 2. Redesign Product Details screen (image gallery/hero, variant selectors, ratings, price breakdown, sticky bottom purchase bar)
+- `[ ]` 3. Refine Shopping Cart screen (horizontal item rows, quantity selectors, promo code input, summary breakdown)
+- `[ ]` 4. Update Navigation bar and overall typography/spacing consistency across app screens
+- `[ ]` 5. Verify build and visual presentation

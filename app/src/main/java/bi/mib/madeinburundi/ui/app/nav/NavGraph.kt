@@ -42,6 +42,7 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
@@ -52,11 +53,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
@@ -433,7 +436,7 @@ fun ProductDetailScreen(
 	PageStructure {
 		when {
 			state.isLoading -> Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-				CircularProgressIndicator()
+				CircularProgressIndicator(color = GreenMIB)
 			}
 			state.error != null -> Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
 				Text(text = state.error ?: "Erreur", color = MaterialTheme.colorScheme.error)
@@ -444,36 +447,101 @@ fun ProductDetailScreen(
 					modifier = Modifier
 						.fillMaxSize()
 						.verticalScroll(rememberScrollState())
-						.padding(16.dp)
+						.padding(20.dp),
+					verticalArrangement = Arrangement.spacedBy(16.dp)
 				) {
-					AsyncImage(
-						model = product.imageUrl,
-						contentDescription = product.name,
-						contentScale = ContentScale.Crop,
-						placeholder = painterResource(R.drawable.shopping_cart),
-						error = painterResource(R.drawable.shopping_cart),
+					androidx.compose.material3.Surface(
 						modifier = Modifier
 							.fillMaxWidth()
-							.height(220.dp)
-					)
-					Spacer(modifier = Modifier.height(16.dp))
-					Text(product.name, style = MaterialTheme.typography.headlineSmall)
-					Text(product.companyName, style = MaterialTheme.typography.bodyMedium)
-					Text(product.category, style = MaterialTheme.typography.bodySmall)
-					Spacer(modifier = Modifier.height(12.dp))
-					Text(
-						text = "${"%,.0f".format(product.price)} FC",
-						style = MaterialTheme.typography.titleLarge,
-						color = GreenMIB
-					)
-					Text("Commande minimale: ${product.minimumOrderQuantity}", style = MaterialTheme.typography.bodySmall)
-					if (product.description.isNotBlank()) {
-						Spacer(modifier = Modifier.height(12.dp))
-						Text(product.description, style = MaterialTheme.typography.bodyMedium)
+							.height(300.dp),
+						shape = RoundedCornerShape(24.dp),
+						color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+						tonalElevation = 2.dp
+					) {
+						Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
+							AsyncImage(
+								model = product.imageUrl,
+								contentDescription = product.name,
+								contentScale = ContentScale.Crop,
+								placeholder = painterResource(R.drawable.shopping_cart),
+								error = painterResource(R.drawable.shopping_cart),
+								modifier = Modifier
+									.fillMaxSize()
+									.clip(RoundedCornerShape(24.dp))
+							)
+						}
 					}
-					Spacer(modifier = Modifier.height(24.dp))
-					Button(onClick = { onAddToCart(product) }, modifier = Modifier.fillMaxWidth()) {
-						Text("Ajouter au panier")
+
+					Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+						Text(
+							text = product.category.ifBlank { "Catégorie" },
+							style = MaterialTheme.typography.labelMedium,
+							color = GreenMIB,
+							fontWeight = FontWeight.Bold
+						)
+						Text(
+							text = product.name,
+							style = MaterialTheme.typography.headlineMedium,
+							fontWeight = FontWeight.Bold
+						)
+						if (product.companyName.isNotBlank()) {
+							Text(
+								text = "Par ${product.companyName}",
+								style = MaterialTheme.typography.bodyMedium,
+								color = MaterialTheme.colorScheme.onSurfaceVariant
+							)
+						}
+					}
+
+					Row(
+						modifier = Modifier.fillMaxWidth(),
+						verticalAlignment = Alignment.CenterVertically,
+						horizontalArrangement = Arrangement.SpaceBetween
+					) {
+						Text(
+							text = "${"%,.0f".format(product.price)} FC",
+							style = MaterialTheme.typography.headlineSmall,
+							fontWeight = FontWeight.ExtraBold,
+							color = GreenMIB
+						)
+						Text(
+							text = "Min. req: ${product.minimumOrderQuantity}",
+							style = MaterialTheme.typography.bodySmall,
+							color = MaterialTheme.colorScheme.onSurfaceVariant
+						)
+					}
+
+					if (product.description.isNotBlank()) {
+						Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+							Text(
+								text = "Description",
+								style = MaterialTheme.typography.titleSmall,
+								fontWeight = FontWeight.Bold
+							)
+							Text(
+								text = product.description,
+								style = MaterialTheme.typography.bodyMedium,
+								color = MaterialTheme.colorScheme.onSurfaceVariant
+							)
+						}
+					}
+
+					Spacer(modifier = Modifier.height(12.dp))
+
+					Button(
+						onClick = { onAddToCart(product) },
+						modifier = Modifier
+							.fillMaxWidth()
+							.height(52.dp),
+						shape = RoundedCornerShape(50),
+						colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = GreenMIB)
+					) {
+						Text(
+							text = "Ajouter au panier",
+							style = MaterialTheme.typography.titleMedium,
+							color = Color.White,
+							fontWeight = FontWeight.Bold
+						)
 					}
 				}
 			}
