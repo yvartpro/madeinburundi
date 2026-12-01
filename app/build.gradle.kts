@@ -18,11 +18,11 @@ val keystoreProperties = Properties()
 keystoreProperties.load(FileInputStream(keystorePropertiesFile))
 
 android {
-    namespace = "com.example.madeinburundi"
+    namespace = "bi.mib.madeinburundi"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.example.madeinburundi"
+        applicationId = "bi.mib.madeinburundi"
         minSdk = 21
         targetSdk = 35
         versionCode = 1
