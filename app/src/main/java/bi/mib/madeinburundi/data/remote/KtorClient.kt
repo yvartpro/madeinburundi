@@ -9,27 +9,54 @@ import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
 import io.ktor.http.contentType
+import io.ktor.http.isSuccess
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.decodeFromJsonElement
-import kotlinx.serialization.json.jsonObject
 
 class KtorClient(private val client: HttpClient, private val baseUrl: String) {
 	private val json = Json { ignoreUnknownKeys = true; isLenient = true }
 
 	private suspend inline fun <reified T> handleResponse(response: HttpResponse): ApiResponse<T> {
 		val text = response.bodyAsText()
+		val element = runCatching { json.parseToJsonElement(text) }.getOrNull()
+
+		if (element == null) {
+			return ApiResponse(success = false, message = "Réponse vide ou invalide du serveur.")
+		}
+
+		if (!response.status.isSuccess()) {
+			val message = when (element) {
+				is JsonObject -> listOf("message", "detail", "error")
+					.firstNotNullOfOrNull { key -> element[key]?.errorMessageText() }
+					?: element.errorMessageText()
+					?: "Erreur HTTP ${response.status.value}"
+				else -> text.takeIf { it.isNotBlank() } ?: "Erreur HTTP ${response.status.value}"
+			}
+			return ApiResponse(success = false, message = message, error = element)
+		}
+
 		return try {
-			val element = json.parseToJsonElement(text)
-			if (element is JsonObject && element.containsKey("success") && element.containsKey("data")) {
+			if (element is JsonObject &&
+				listOf("success", "data", "message", "error").any { element.containsKey(it) }
+			) {
 				json.decodeFromJsonElement<ApiResponse<T>>(element)
 			} else {
-				val data = json.decodeFromJsonElement<T>(element)
-				ApiResponse(success = true, data = data)
+				ApiResponse(success = true, data = json.decodeFromJsonElement(element))
 			}
 		} catch (e: Exception) {
 			ApiResponse(success = false, message = "Erreur de sérialisation: ${e.message}")
 		}
+	}
+
+	private fun JsonElement.errorMessageText(): String? = when (this) {
+		is JsonPrimitive -> contentOrNull
+		is JsonArray -> firstOrNull()?.errorMessageText()
+		is JsonObject -> values.firstNotNullOfOrNull { it.errorMessageText() }
 	}
 
 	// Auth

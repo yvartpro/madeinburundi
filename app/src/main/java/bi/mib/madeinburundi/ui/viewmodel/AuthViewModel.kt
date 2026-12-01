@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import bi.mib.madeinburundi.data.CustomerProfile
 import bi.mib.madeinburundi.data.GoogleAuthResponse
+import bi.mib.madeinburundi.data.ProfileUpdateRequest
 import bi.mib.madeinburundi.data.repo.AuthRepo
 import bi.mib.madeinburundi.utils.ToastViewModel
 import bi.mib.madeinburundi.utils.UiState
@@ -45,6 +46,18 @@ class AuthViewModel(
 		launchWithState(
 			stateFlow = _profileState,
 			block = { authRepo.getProfile() }
+		)
+	}
+
+	fun showAuthError(message: String) {
+		_authState.value = UiState(error = message)
+	}
+
+	fun updateProfile(request: ProfileUpdateRequest) {
+		launchWithState(
+			stateFlow = _profileState,
+			toastViewModel = toastViewModel,
+			block = { authRepo.updateProfile(request) }
 		)
 	}
 

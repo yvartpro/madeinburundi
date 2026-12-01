@@ -1,6 +1,5 @@
 package bi.mib.madeinburundi.ui.app.sections
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -20,43 +19,40 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import bi.mib.madeinburundi.R
+import bi.mib.madeinburundi.data.Product
+import coil.compose.AsyncImage
 
 @Composable
-fun ProductImageItem(productName: String, imageRes: Int?) { // Added imageRes
+fun ProductImageItem(
+	product: Product,
+	onClick: () -> Unit
+) {
 	Column(
 		horizontalAlignment = Alignment.CenterHorizontally,
 		modifier = Modifier
-			.width(80.dp) // Fixed width for item consistency
-			.clickable { /* TODO: Handle product click */ }
+			.width(80.dp)
+			.clickable(onClick = onClick)
 	) {
 		Surface(
 			shape = MaterialTheme.shapes.medium,
-			color = MaterialTheme.colorScheme.surfaceContainerHighest, // A slightly elevated surface color
+			color = MaterialTheme.colorScheme.surfaceContainerHighest,
 			tonalElevation = 1.dp,
-			modifier = Modifier
-				.size(80.dp)
+			modifier = Modifier.size(80.dp)
 		) {
 			Box(contentAlignment = Alignment.Center) {
-				if (imageRes != null) {
-					Image(
-						painter = painterResource(id = imageRes),
-						contentDescription = productName,
-						contentScale = ContentScale.Crop,
-						modifier = Modifier.fillMaxSize()
-					)
-				} else {
-					// Placeholder if no image
-					Image(
-						painter = painterResource(R.drawable.logo), // Placeholder icon
-						contentDescription = "Placeholder Image",
-						modifier = Modifier.size(40.dp)
-					)
-				}
+				AsyncImage(
+					model = product.imageUrl,
+					contentDescription = product.name,
+					contentScale = ContentScale.Crop,
+					placeholder = painterResource(R.drawable.logo),
+					error = painterResource(R.drawable.logo),
+					modifier = Modifier.fillMaxSize()
+				)
 			}
 		}
 		Spacer(Modifier.height(4.dp))
 		Text(
-			text = productName,
+			text = product.name,
 			style = MaterialTheme.typography.bodySmall,
 			maxLines = 2,
 			overflow = TextOverflow.Ellipsis,

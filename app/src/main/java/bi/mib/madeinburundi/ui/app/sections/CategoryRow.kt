@@ -7,26 +7,32 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import bi.mib.madeinburundi.data.Category
 
 @Composable
-fun CategoryRow() {
-	val categories = listOf(
-		Category("Tous", true),
-		Category("Aliments", false),
-		Category("Boissons", false),
-		Category("Sovons", false),
-		Category("Beauté", false),
-		Category( "Electroniques",false),
-		Category("Construction", false)
-	)
+fun CategoryRow(
+	categories: List<Category>,
+	selectedCategoryId: Int?,
+	onCategorySelected: (Int?) -> Unit
+) {
 	LazyRow(
 		horizontalArrangement = Arrangement.spacedBy(12.dp),
-		contentPadding = PaddingValues(vertical = 8.dp) // Padding for the row itself
+		contentPadding = PaddingValues(vertical = 8.dp)
 	) {
-		items(categories) { category ->
-			CategoryItem(categoryName = category.title, category.isActive, {}, modifier = Modifier)
+		item {
+			CategoryItem(
+				categoryName = "Tous",
+				isActive = selectedCategoryId == null,
+				onClick = { onCategorySelected(null) }
+			)
+		}
+		items(categories, key = { it.id }) { category ->
+			CategoryItem(
+				categoryName = category.name,
+				isActive = selectedCategoryId == category.id,
+				onClick = { onCategorySelected(category.id) },
+				modifier = Modifier
+			)
 		}
 	}
 }
-
-data class Category(val title: String, val isActive: Boolean)

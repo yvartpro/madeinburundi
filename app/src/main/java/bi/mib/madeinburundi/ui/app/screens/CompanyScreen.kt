@@ -1,6 +1,5 @@
 package bi.mib.madeinburundi.ui.app.screens
 
-import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -26,10 +25,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -41,62 +38,44 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import bi.mib.madeinburundi.R
-import bi.mib.madeinburundi.data.CompanyRepo
 import bi.mib.madeinburundi.data.Manufacturer
+import bi.mib.madeinburundi.ui.viewmodel.ManufacturerViewModel
 import coil.compose.AsyncImage
+import org.koin.androidx.compose.koinViewModel
 
 @Composable
 fun CompanyScreen(
 	onCompanySelected: (Manufacturer) -> Unit = {}
 ) {
-	var companies: List<Manufacturer> by remember { mutableStateOf(emptyList()) }
-	var isLoading by remember { mutableStateOf(true) }
-	var errorMessage by remember { mutableStateOf<String?>(null) }
+	val viewModel: ManufacturerViewModel = koinViewModel()
+	val state by viewModel.manufacturersState.collectAsState()
 
-	suspend fun getCompanies() {
-		isLoading = true
-		errorMessage = null
-		try {
-			companies = CompanyRepo.getCompanies()
-		} catch (e: Exception) {
-			Log.e("CompanyScreen", "Error fetching companies", e)
-			errorMessage = e.message ?: "An unknown error occurred"
-		} finally {
-			isLoading = false
-		}
-	}
+	LaunchedEffect(Unit) { viewModel.loadManufacturers() }
 
-	LaunchedEffect(Unit) {
-		getCompanies()
-	}
-
+	val companies = state.data.orEmpty()
 	Box(
 		modifier = Modifier
 			.fillMaxSize()
 			.padding(horizontal = 8.dp)
 	) {
 		when {
-			isLoading -> {
+			state.isLoading && companies.isEmpty() -> {
 				CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
 			}
-			errorMessage != null -> {
+			state.error != null -> {
 				Text(
-					text = errorMessage!!,
+					text = state.error ?: "Erreur inconnue",
 					color = MaterialTheme.colorScheme.error,
 					textAlign = TextAlign.Center,
-					modifier = Modifier
-						.align(Alignment.Center)
-						.padding(16.dp)
+					modifier = Modifier.align(Alignment.Center).padding(16.dp)
 				)
 			}
 			companies.isEmpty() -> {
 				Text(
-					text = "No companies found.",
+					text = "Aucune entreprise trouvée.",
 					style = MaterialTheme.typography.bodyLarge,
 					textAlign = TextAlign.Center,
-					modifier = Modifier
-						.align(Alignment.Center)
-						.padding(16.dp)
+					modifier = Modifier.align(Alignment.Center).padding(16.dp)
 				)
 			}
 			else -> {
@@ -105,13 +84,8 @@ fun CompanyScreen(
 					contentPadding = PaddingValues(vertical = 8.dp),
 					verticalArrangement = Arrangement.spacedBy(8.dp)
 				) {
-					items(companies, key = { company -> company.id }) { company ->
-						CompanyListItem(
-							company = company,
-							onCompanyClick = { selectedCompany ->
-								onCompanySelected(selectedCompany)
-							}
-						)
+					items(companies, key = { it.id }) { company ->
+						CompanyListItem(company = company, onCompanyClick = onCompanySelected)
 					}
 				}
 			}
@@ -134,9 +108,7 @@ fun CompanyListItem(
 		colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
 	) {
 		Row(
-			modifier = Modifier
-				.padding(16.dp)
-				.fillMaxWidth(),
+			modifier = Modifier.padding(16.dp).fillMaxWidth(),
 			verticalAlignment = Alignment.CenterVertically
 		) {
 			AsyncImage(
@@ -162,7 +134,6 @@ fun CompanyListItem(
 					overflow = TextOverflow.Ellipsis,
 					color = MaterialTheme.colorScheme.onSurfaceVariant
 				)
-
 				if (company.description.isNotBlank()) {
 					Spacer(modifier = Modifier.height(4.dp))
 					Text(
@@ -173,12 +144,10 @@ fun CompanyListItem(
 						color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f)
 					)
 				}
-
 				val details = listOfNotNull(
 					company.sector.takeIf { it.isNotBlank() },
 					company.location.takeIf { it.isNotBlank() }
 				).joinToString(" · ")
-
 				if (details.isNotBlank()) {
 					Spacer(modifier = Modifier.height(2.dp))
 					Text(

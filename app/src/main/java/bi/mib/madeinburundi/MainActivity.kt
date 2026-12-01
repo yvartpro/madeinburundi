@@ -12,7 +12,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.ui.Modifier
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import org.koin.android.ext.koin.androidContext
-import bi.mib.madeinburundi.data.TokenStorage
 import bi.mib.madeinburundi.di.initKoin
 import bi.mib.madeinburundi.ui.app.nav.EcommerceApp
 import bi.mib.madeinburundi.ui.theme.MadeInBurundiTheme
@@ -33,7 +32,6 @@ class MainActivity : ComponentActivity() {
 					.start()
 			}
 		}
-		TokenStorage.init(applicationContext)
 		initKoin { androidContext(this@MainActivity) }
 		super.onCreate(savedInstanceState)
 		enableEdgeToEdge()

@@ -209,39 +209,3 @@ data class ProfileUpdateRequest(
 		)
 	}
 }
-
-// Legacy auth models kept for older screens
-@Serializable
-data class TokenResponse(
-	val access: String = "",
-	val refresh: String = ""
-)
-
-@Serializable
-data class User(
-	val id: Int = 0,
-	val email: String = "",
-	@SerialName("full_name") val fullName: String = "",
-	@SerialName("phone_number") val phoneNumber: String = "",
-	val avatar: String? = null
-)
-
-// Legacy - keep for existing code compatibility
-@Serializable
-data class UserRegister(
-	@SerialName("full_name") val fullName: String,
-	@SerialName("phone_number") val phoneNumber: String,
-	val password: String
-)
-
-@Serializable
-data class UserLogin(
-	@SerialName("phone_number") val phoneNumber: String,
-	val password: String
-)
-
-@Serializable
-data class Token(
-	val access: String = "",
-	val refresh: String = ""
-)

@@ -10,11 +10,34 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="6257f60b-3264-4717-93a0-cb64d1ab1eec" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/build.gradle.kts" beforeDir="false" afterPath="$PROJECT_DIR$/build.gradle.kts" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/bi/mib/madeinburundi/MainActivity.kt" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/bi/mib/madeinburundi/MainActivity.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/bi/mib/madeinburundi/api/ApiClient.kt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/bi/mib/madeinburundi/data/AuthRepo.kt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/bi/mib/madeinburundi/data/CartItem.kt" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/bi/mib/madeinburundi/data/CartItem.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/bi/mib/madeinburundi/data/CartScreen.kt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/bi/mib/madeinburundi/data/CategoryRepo.kt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/bi/mib/madeinburundi/data/CompanyRepo.kt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/bi/mib/madeinburundi/data/ProductRepo.kt" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/bi/mib/madeinburundi/data/Serializer.kt" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/bi/mib/madeinburundi/data/Serializer.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../gradle/libs.versions.toml" beforeDir="false" afterPath="$PROJECT_DIR$/../gradle/libs.versions.toml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/bi/mib/madeinburundi/data/TokenStorage.kt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/bi/mib/madeinburundi/data/remote/KtorClient.kt" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/bi/mib/madeinburundi/data/remote/KtorClient.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/bi/mib/madeinburundi/data/remote/provideHttpClient.kt" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/bi/mib/madeinburundi/data/remote/provideHttpClient.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/bi/mib/madeinburundi/data/repo/AuthRepo.kt" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/bi/mib/madeinburundi/data/repo/AuthRepo.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/bi/mib/madeinburundi/ui/app/components/CartBottom.kt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/bi/mib/madeinburundi/ui/app/nav/NavGraph.kt" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/bi/mib/madeinburundi/ui/app/nav/NavGraph.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/bi/mib/madeinburundi/ui/app/nav/Routes.kt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/bi/mib/madeinburundi/ui/app/screens/Auth.kt" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/bi/mib/madeinburundi/ui/app/screens/Auth.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/bi/mib/madeinburundi/ui/app/screens/Cart.kt" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/bi/mib/madeinburundi/ui/app/screens/Cart.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/bi/mib/madeinburundi/ui/app/screens/CompanyScreen.kt" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/bi/mib/madeinburundi/ui/app/screens/CompanyScreen.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/bi/mib/madeinburundi/ui/app/screens/HomeScreen.kt" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/bi/mib/madeinburundi/ui/app/screens/HomeScreen.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/bi/mib/madeinburundi/ui/app/screens/ProfileScreen.kt" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/bi/mib/madeinburundi/ui/app/screens/ProfileScreen.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/bi/mib/madeinburundi/ui/app/sections/CategoryRow.kt" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/bi/mib/madeinburundi/ui/app/sections/CategoryRow.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/bi/mib/madeinburundi/ui/app/sections/Product.kt" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/bi/mib/madeinburundi/ui/app/sections/Product.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/bi/mib/madeinburundi/ui/app/sections/ProductImageItem.kt" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/bi/mib/madeinburundi/ui/app/sections/ProductImageItem.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/bi/mib/madeinburundi/ui/app/sections/ProductImageRow.kt" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/bi/mib/madeinburundi/ui/app/sections/ProductImageRow.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/bi/mib/madeinburundi/ui/app/sections/ProductList.kt" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/bi/mib/madeinburundi/ui/app/sections/ProductList.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/bi/mib/madeinburundi/ui/app/sections/Recommended.kt" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/bi/mib/madeinburundi/ui/app/sections/Recommended.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/bi/mib/madeinburundi/ui/viewmodel/AuthViewModel.kt" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/bi/mib/madeinburundi/ui/viewmodel/AuthViewModel.kt" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />

@@ -1,57 +1,108 @@
 package bi.mib.madeinburundi.ui.app.screens
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
+import bi.mib.madeinburundi.data.Product
 import bi.mib.madeinburundi.ui.app.sections.CategoryRow
 import bi.mib.madeinburundi.ui.app.sections.ProductImageRow
+import bi.mib.madeinburundi.ui.app.sections.ProductList
 import bi.mib.madeinburundi.ui.app.sections.ProductSection
 import bi.mib.madeinburundi.ui.app.sections.Recommended
-import bi.mib.madeinburundi.ui.app.sections.Product
-import bi.mib.madeinburundi.ui.app.sections.ProductList
-import bi.mib.madeinburundi.data.CartItem
-import bi.mib.madeinburundi.R
-
-
-val products = listOf(
-	Product("prod_1","Farine d'arachides", "Sopatram","Food", 22.00, R.drawable.ibiyoba),
-	Product("prod_2", "The noir", "OTB", "Beverage",10.00, R.drawable.the),
-	Product("prod_3", "Savon Muganga", "Savonor","Soap",4.00, R.drawable.muganga),
-	Product("prod_4", "Start gold", "Savonor","Soap" ,3.00, R.drawable.star_gold),
-	Product("prod_5", "Start black", "Savonor","Soap" ,3.00, R.drawable.star_gold),
-	Product("prod_6", "Kandi", "Kandi", "Beverage", 9.00, R.drawable.kandi),
-	Product("prod_7", "Farine compose", "Sogwatom", "Food",5.00, R.drawable.ubuyi),
-	Product("prod_8", "Savon Star black", "Savonor","Soap" , 10.00, R.drawable.star_black),
-	Product("prod_9", "Aquavie soda", "Brarudi", "Beverage", 1.50, R.drawable.aquavie),
-	Product("prod_10", "Kinju grand lot", "Kinju", "Beverage",15.00, R.drawable.kinju_lot),
-	Product("prod_11", "Farine de ble", "SOPATRAM", "Food",10.00, R.drawable.ingano),
-)
+import bi.mib.madeinburundi.ui.viewmodel.CategoryViewModel
+import bi.mib.madeinburundi.ui.viewmodel.ProductViewModel
+import org.koin.androidx.compose.koinViewModel
 
 @Composable
-fun HomeScreen(onAddToCart: (product: Product) -> Unit, cartItems: MutableList<CartItem>, navController: NavHostController) {
+fun HomeScreen(
+	onAddToCart: (product: Product) -> Unit,
+	navController: NavHostController
+) {
+	val productViewModel: ProductViewModel = koinViewModel()
+	val categoryViewModel: CategoryViewModel = koinViewModel()
+	val productsState by productViewModel.productsState.collectAsState()
+	val featuredState by productViewModel.featuredState.collectAsState()
+	val categoriesState by categoryViewModel.categoriesState.collectAsState()
+
+	var selectedCategoryId by remember { mutableStateOf<Int?>(null) }
+
+	LaunchedEffect(Unit) {
+		productViewModel.loadProducts()
+		productViewModel.loadFeatured()
+		categoryViewModel.loadCategories()
+	}
+
+	val allProducts = productsState.data.orEmpty()
+	val products = selectedCategoryId?.let { id -> allProducts.filter { it.categoryId == id } }
+		?: allProducts
+	val errorMessage = productsState.error ?: categoriesState.error
+
 	Column(
 		modifier = Modifier
 			.fillMaxSize()
 			.verticalScroll(rememberScrollState())
 			.padding(vertical = 8.dp)
 	) {
+		errorMessage?.let { message ->
+			Text(
+				text = message,
+				color = MaterialTheme.colorScheme.error,
+				textAlign = TextAlign.Center,
+				modifier = Modifier
+					.fillMaxWidth()
+					.padding(16.dp)
+			)
+		}
 		ProductSection(title = "Catégories") {
-			CategoryRow()
+			CategoryRow(
+				categories = categoriesState.data.orEmpty(),
+				selectedCategoryId = selectedCategoryId,
+				onCategorySelected = { selectedCategoryId = it }
+			)
 		}
 		ProductSection(title = "Les plus récents") {
-			ProductImageRow()
+			ProductImageRow(
+				products = allProducts.take(8),
+				onProductClick = { navController.navigate("product/${it.slug}") }
+			)
 		}
 		ProductSection(title = "Recommendés") {
-			Recommended()
+			Recommended(
+				products = featuredState.data.orEmpty(),
+				onProductClick = { navController.navigate("product/${it.slug}") }
+			)
 		}
 		ProductSection(title = "Produits") {
-			ProductList(products = products, onAddToCart, cartItems, navController)
+			if (productsState.isLoading && allProducts.isEmpty()) {
+				Box(modifier = Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) {
+					CircularProgressIndicator()
+				}
+			} else {
+				ProductList(
+					products = products,
+					onAddToCart = onAddToCart,
+					navController = navController
+				)
+			}
 		}
 	}
 }

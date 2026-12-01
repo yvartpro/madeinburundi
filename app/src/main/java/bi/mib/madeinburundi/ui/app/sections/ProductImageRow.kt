@@ -6,25 +6,19 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.dp
-import bi.mib.madeinburundi.R
+import bi.mib.madeinburundi.data.Product
 
 @Composable
-fun ProductImageRow() {
-	// In a real app, this data would come from a ViewModel
-	// Using placeholder images (you'll need to add these to your drawables)
-	val productsWithImages = listOf(
-		"Aquavie soda" to R.drawable.aquavie, // Replace with actual drawables
-		"Huile depalme" to R.drawable.cookie,
-		"Savon muganga" to R.drawable.muganga, // Example of no image
-		"Savon blue" to R.drawable.savon_bleu,
-		"Farine de mais" to R.drawable.mais
-	)
+fun ProductImageRow(
+	products: List<Product>,
+	onProductClick: (Product) -> Unit
+) {
 	LazyRow(
 		horizontalArrangement = Arrangement.spacedBy(16.dp),
-		contentPadding = PaddingValues(horizontal = 0.dp, vertical = 8.dp)
+		contentPadding = PaddingValues(vertical = 8.dp)
 	) {
-		items(productsWithImages) { (name, imageRes) ->
-			ProductImageItem(productName = name, imageRes = imageRes)
+		items(products, key = { it.id }) { product ->
+			ProductImageItem(product = product, onClick = { onProductClick(product) })
 		}
 	}
 }

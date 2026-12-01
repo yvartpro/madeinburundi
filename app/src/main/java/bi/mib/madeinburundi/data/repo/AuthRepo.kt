@@ -22,8 +22,8 @@ interface AuthRepo {
 	suspend fun getProfile(): Result<ApiResponse<CustomerProfile>>
 	suspend fun updateProfile(request: ProfileUpdateRequest): Result<ApiResponse<CustomerProfile>>
 	fun getToken(): String?
-	fun saveToken(token: String)
-	fun saveTokens(access: String, refresh: String)
+	suspend fun saveToken(token: String)
+	suspend fun saveTokens(access: String, refresh: String)
 	fun clearSession()
 }
 
@@ -54,35 +54,34 @@ class AuthRepoImpl(
 
 	override suspend fun googleLogin(idToken: String): Result<ApiResponse<GoogleAuthResponse>> {
 		val result = safeApiCall { client.googleLogin(idToken) }
-		result.onSuccess { resp ->
-			resp.data?.let { auth ->
-				// Google endpoint returns a single bearer token (no refresh token).
-				if (auth.token.isNotBlank()) saveToken(auth.token)
-				scope.launch { prefs.saveGoogleUser(auth.user) }
-			}
+		result.getOrNull()?.data?.let { auth ->
+			// Google endpoint returns a single bearer token (no refresh token).
+			if (auth.token.isNotBlank()) saveToken(auth.token)
+			prefs.saveGoogleUser(auth.user)
 		}
 		return result
 	}
 
 	override suspend fun getProfile(): Result<ApiResponse<CustomerProfile>> {
 		val result = safeApiCall { client.getProfile() }
-		result.onSuccess { resp -> resp.data?.let { scope.launch { prefs.saveProfile(it) } } }
+		result.getOrNull()?.data?.let { prefs.saveProfile(it) }
 		return result
 	}
 
 	override suspend fun updateProfile(request: ProfileUpdateRequest): Result<ApiResponse<CustomerProfile>> {
 		val result = safeApiCall { client.updateProfile(request) }
-		result.onSuccess { resp -> resp.data?.let { scope.launch { prefs.saveProfile(it) } } }
+		result.getOrNull()?.data?.let { prefs.saveProfile(it) }
 		return result
 	}
 
 	override fun getToken(): String? = _tokenFlow.value
-	override fun saveToken(token: String) = saveTokens(token, "")
+	override suspend fun saveToken(token: String) = saveTokens(token, "")
 
-	override fun saveTokens(access: String, refresh: String) {
+	override suspend fun saveTokens(access: String, refresh: String) {
 		_tokenFlow.value = access
 		prefs.updateCache(access, refresh)
-		scope.launch { prefs.saveTokens(access, refresh) }
+		// Await the DataStore write so the next request already carries the token.
+		prefs.saveTokens(access, refresh)
 	}
 
 	override fun clearSession() {
