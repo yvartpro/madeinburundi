@@ -10,16 +10,17 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.ui.Modifier
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import bi.mib.madeinburundi.data.TokenStorage
 import bi.mib.madeinburundi.ui.app.nav.EcommerceApp
 import bi.mib.madeinburundi.ui.theme.MadeInBurundiTheme
-import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 
 class MainActivity : ComponentActivity() {
 	@RequiresApi(Build.VERSION_CODES.N)
 	override fun onCreate(savedInstanceState: Bundle?) {
 		val splashScreen = installSplashScreen()
-		if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.S){
-			splashScreen.setOnExitAnimationListener{splashViewProvider->
+		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+			splashScreen.setOnExitAnimationListener { splashViewProvider ->
 				splashViewProvider.view
 					.animate()
 					.alpha(0f)
@@ -30,6 +31,7 @@ class MainActivity : ComponentActivity() {
 					.start()
 			}
 		}
+		TokenStorage.init(applicationContext)
 		super.onCreate(savedInstanceState)
 		enableEdgeToEdge()
 		setContent {

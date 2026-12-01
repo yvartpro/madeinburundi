@@ -28,6 +28,14 @@ android {
         versionCode = 1
         versionName = "1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        buildConfigField("String", "BASE_URL", "\"https://madeinburundi.shop/api/\"")
+        buildConfigField(
+            "String",
+            "GOOGLE_CLIENT_ID",
+            "\"481776591848-14nqlbbmd71jq7741io7re2tanffjiom.apps.googleusercontent.com\""
+        )
+        buildConfigField("String", "APP_VERSION", "\"1.0\"")
     }
 
     signingConfigs {
@@ -61,6 +69,7 @@ android {
 
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 

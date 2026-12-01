@@ -3,7 +3,6 @@ package bi.mib.madeinburundi.ui.app.nav
 import android.os.Build
 import android.util.Log
 import android.widget.Toast
-import androidx.annotation.DrawableRes
 import androidx.annotation.RequiresApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Column
@@ -80,7 +79,7 @@ object NavDestinations {
 	const val CATEGORY = "category"
 }
 
-data class BottomNavItem(val label: String, @DrawableRes val icon: Int, val route: String)
+data class BottomNavItem(val label: String, val icon: Int, val route: String)
 
 val bottomNavItems = listOf(
 	BottomNavItem("Acceuil", R.drawable.home, NavDestinations.HOME),

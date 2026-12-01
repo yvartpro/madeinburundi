@@ -12,40 +12,15 @@
     <list default="true" id="6257f60b-3264-4717-93a0-cb64d1ab1eec" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/build.gradle.kts" beforeDir="false" afterPath="$PROJECT_DIR$/build.gradle.kts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/build.gradle_copy.kts" beforeDir="false" afterPath="$PROJECT_DIR$/build.gradle_copy.kts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/androidTest/java/com/example/madeinburundi/ExampleInstrumentedTest.kt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/example/madeinburundi/MainActivity.kt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/example/madeinburundi/api/ApiClient.kt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/example/madeinburundi/data/AuthRepo.kt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/example/madeinburundi/data/CartItem.kt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/example/madeinburundi/data/CartScreen.kt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/example/madeinburundi/data/CartStorage.kt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/example/madeinburundi/data/CompanyRepo.kt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/example/madeinburundi/data/ProductRepo.kt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/example/madeinburundi/data/Serializer.kt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/example/madeinburundi/ui/app/components/CartBottom.kt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/example/madeinburundi/ui/app/components/Page.kt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/example/madeinburundi/ui/app/components/TextComponent.kt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/example/madeinburundi/ui/app/components/TextFieldComponent.kt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/example/madeinburundi/ui/app/nav/NavGraph.kt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/example/madeinburundi/ui/app/nav/Routes.kt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/example/madeinburundi/ui/app/screens/Auth.kt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/example/madeinburundi/ui/app/screens/Cart.kt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/example/madeinburundi/ui/app/screens/CompanyScreen.kt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/example/madeinburundi/ui/app/screens/HomeScreen.kt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/example/madeinburundi/ui/app/screens/ProfileScreen.kt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/example/madeinburundi/ui/app/sections/CategoryItem.kt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/example/madeinburundi/ui/app/sections/CategoryRow.kt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/example/madeinburundi/ui/app/sections/Product.kt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/example/madeinburundi/ui/app/sections/ProductImageItem.kt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/example/madeinburundi/ui/app/sections/ProductImageRow.kt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/example/madeinburundi/ui/app/sections/ProductList.kt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/example/madeinburundi/ui/app/sections/Recommended.kt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/example/madeinburundi/ui/theme/.Theme.kt.swp" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/example/madeinburundi/ui/theme/Color.kt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/example/madeinburundi/ui/theme/Theme.kt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/example/madeinburundi/ui/theme/Type.kt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/test/java/com/example/madeinburundi/ExampleUnitTest.kt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/bi/mib/madeinburundi/MainActivity.kt" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/bi/mib/madeinburundi/MainActivity.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/bi/mib/madeinburundi/api/ApiClient.kt" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/bi/mib/madeinburundi/api/ApiClient.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/bi/mib/madeinburundi/data/AuthRepo.kt" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/bi/mib/madeinburundi/data/AuthRepo.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/bi/mib/madeinburundi/data/CompanyRepo.kt" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/bi/mib/madeinburundi/data/CompanyRepo.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/bi/mib/madeinburundi/data/ProductRepo.kt" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/bi/mib/madeinburundi/data/ProductRepo.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/bi/mib/madeinburundi/data/Serializer.kt" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/bi/mib/madeinburundi/data/Serializer.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/bi/mib/madeinburundi/ui/app/nav/NavGraph.kt" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/bi/mib/madeinburundi/ui/app/nav/NavGraph.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/bi/mib/madeinburundi/ui/app/screens/CompanyScreen.kt" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/bi/mib/madeinburundi/ui/app/screens/CompanyScreen.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/bi/mib/madeinburundi/ui/app/sections/Recommended.kt" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/bi/mib/madeinburundi/ui/app/sections/Recommended.kt" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -82,27 +57,28 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent">{
-  &quot;keyToString&quot;: {
-    &quot;Android App.app.executor&quot;: &quot;Run&quot;,
-    &quot;BundleExportedModule&quot;: &quot;Made_In_Burundi.app&quot;,
-    &quot;CidrDebugProfileConversion&quot;: &quot;true&quot;,
-    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.cidr.known.project.marker&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.readMode.enableVisualFormatting&quot;: &quot;true&quot;,
-    &quot;cf.first.check.clang-format&quot;: &quot;false&quot;,
-    &quot;cidr.known.project.marker&quot;: &quot;true&quot;,
-    &quot;git-widget-placeholder&quot;: &quot;main&quot;,
-    &quot;kotlin-language-version-configured&quot;: &quot;true&quot;,
-    &quot;last_opened_file_path&quot;: &quot;/data/project/mib/app/app&quot;,
-    &quot;project.structure.last.edited&quot;: &quot;Modules&quot;,
-    &quot;project.structure.proportion&quot;: &quot;0.17&quot;,
-    &quot;project.structure.side.proportion&quot;: &quot;0.2&quot;,
-    &quot;settings.editor.selected.configurable&quot;: &quot;templates.modelproviders.configurable&quot;
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "Android App.app.executor": "Run",
+    "BundleExportedModule": "Made_In_Burundi.app",
+    "CidrDebugProfileConversion": "true",
+    "ModuleVcsDetector.initialDetectionPerformed": "true",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.cidr.known.project.marker": "true",
+    "RunOnceActivity.git.unshallow": "true",
+    "RunOnceActivity.readMode.enableVisualFormatting": "true",
+    "SHARE_PROJECT_CONFIGURATION_FILES": "true",
+    "cf.first.check.clang-format": "false",
+    "cidr.known.project.marker": "true",
+    "git-widget-placeholder": "main",
+    "kotlin-language-version-configured": "true",
+    "last_opened_file_path": "/data/project/mib/app/app",
+    "project.structure.last.edited": "Modules",
+    "project.structure.proportion": "0.17",
+    "project.structure.side.proportion": "0.2",
+    "settings.editor.selected.configurable": "templates.modelproviders.configurable"
   }
-}</component>
+}]]></component>
   <component name="PsdUISettings">
     <option name="MODULE_TAB" value="Signing Configs" />
     <option name="LAST_EDITED_SIGNING_CONFIG" value="release" />
@@ -187,7 +163,9 @@
   </component>
   <component name="VcsManagerConfiguration">
     <MESSAGE value="Configure release signing, enable build minification and resource shrinking, add Kotlin serialization plugin, and add project pitch script." />
-    <option name="LAST_COMMIT_MESSAGE" value="Configure release signing, enable build minification and resource shrinking, add Kotlin serialization plugin, and add project pitch script." />
+    <MESSAGE value="Update application ID and namespace to `bi.mib.madeinburundi` and refactor source files to match the new package structure." />
+    <MESSAGE value="Add Android Studio project configuration files for Gradle project system, Device Streaming, run configurations, and VCS mapping." />
+    <option name="LAST_COMMIT_MESSAGE" value="Add Android Studio project configuration files for Gradle project system, Device Streaming, run configurations, and VCS mapping." />
   </component>
   <component name="play_dynamic_filters_status">
     <option name="appIdToCheckInfo">
