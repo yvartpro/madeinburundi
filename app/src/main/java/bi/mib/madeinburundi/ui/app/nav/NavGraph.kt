@@ -36,6 +36,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -829,27 +830,27 @@ fun BottomBar(navController: NavHostController) {
 	val showBottomBar = bottomNavItems.any { it.route == currentRoute }
 
 	if (showBottomBar) {
-		Box(
-			modifier = Modifier
-				.fillMaxWidth()
-				.navigationBarsPadding()
-				.padding(horizontal = MibSpace.md, vertical = MibSpace.sm),
-			contentAlignment = Alignment.Center
+		Surface(
+			modifier = Modifier.fillMaxWidth(),
+			color = MaterialTheme.colorScheme.surface,
+			tonalElevation = 0.dp,
+			shadowElevation = 0.dp
 		) {
-			Surface(
+			Column(
 				modifier = Modifier
 					.fillMaxWidth()
-					.height(80.dp),
-				shape = MibShape.pill,
-				color = MaterialTheme.colorScheme.surface,
-				border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-				shadowElevation = 12.dp,
-				tonalElevation = 0.dp
+					.navigationBarsPadding()
 			) {
+				// Subtle separator between the content area and the bar.
+				HorizontalDivider(
+					thickness = 1.dp,
+					color = MaterialTheme.colorScheme.outlineVariant
+				)
 				Row(
 					modifier = Modifier
 						.fillMaxWidth()
-						.padding(horizontal = MibSpace.xs, vertical = 6.dp),
+						.height(58.dp)
+						.padding(horizontal = MibSpace.xs),
 					verticalAlignment = Alignment.CenterVertically,
 					horizontalArrangement = Arrangement.SpaceEvenly
 				) {
@@ -858,18 +859,18 @@ fun BottomBar(navController: NavHostController) {
 						Column(
 							modifier = Modifier
 								.weight(1f)
-								.clip(MibShape.card)
+								.clip(MibShape.small)
 								.clickable {
 									if (!selected) {
 										navController.navigateToBottomBarRoute(item.route)
 									}
 								}
-								.padding(vertical = 5.dp),
+								.padding(vertical = 4.dp),
 							horizontalAlignment = Alignment.CenterHorizontally
 						) {
 							Box(
 								modifier = Modifier
-									.size(36.dp)
+									.size(30.dp)
 									.clip(CircleShape)
 									.background(
 										if (selected) MaterialTheme.colorScheme.primary
@@ -882,7 +883,7 @@ fun BottomBar(navController: NavHostController) {
 									contentDescription = item.label,
 									tint = if (selected) MaterialTheme.colorScheme.onPrimary
 									else MaterialTheme.colorScheme.onSurfaceVariant,
-									modifier = Modifier.size(20.dp)
+									modifier = Modifier.size(18.dp)
 								)
 							}
 							Spacer(Modifier.height(2.dp))

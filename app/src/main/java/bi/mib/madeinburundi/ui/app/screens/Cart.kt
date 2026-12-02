@@ -167,7 +167,7 @@ fun CheckoutSummarySection(
 		shape = MibShape.cardLarge,
 		color = MaterialTheme.colorScheme.surface,
 		border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-		shadowElevation = 2.dp
+		shadowElevation = 0.dp
 	) {
 		Column(modifier = Modifier.padding(MibSpace.md)) {
 			Row(
