@@ -4,7 +4,7 @@ import androidx.lifecycle.ViewModel
 import bi.mib.madeinburundi.data.Product
 import bi.mib.madeinburundi.data.repo.ProductRepo
 import bi.mib.madeinburundi.utils.UiState
-import bi.mib.madeinburundi.utils.launchWithState
+import bi.mib.madeinburundi.utils.launchWithCache
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
@@ -22,14 +22,16 @@ class ProductViewModel(private val productRepo: ProductRepo) : ViewModel() {
 		category: Int? = null, manufacturer: Int? = null,
 		search: String? = null, ordering: String? = null
 	) {
-		launchWithState(_productsState, block = { productRepo.getProducts(category, manufacturer, null, search, ordering) })
+		launchWithCache(_productsState, block = { productRepo.getProducts(category, manufacturer, null, search, ordering) })
 	}
 
 	fun loadFeatured() {
-		launchWithState(_featuredState, block = { productRepo.getProducts(isFeatured = true) })
+		launchWithCache(_featuredState, block = { productRepo.getProducts(isFeatured = true) })
 	}
 
 	fun loadProduct(slug: String) {
-		launchWithState(_productDetailState, block = { productRepo.getProduct(slug) })
+		// If product detail is already loaded for this slug, don't re-fetch unnecessarily
+		if (_productDetailState.value.data?.slug == slug) return
+		launchWithCache(_productDetailState, block = { productRepo.getProduct(slug) })
 	}
 }

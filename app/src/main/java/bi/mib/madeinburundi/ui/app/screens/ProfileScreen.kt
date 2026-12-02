@@ -1,17 +1,19 @@
 package bi.mib.madeinburundi.ui.app.screens
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Email
@@ -20,8 +22,10 @@ import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -39,11 +43,13 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import bi.mib.madeinburundi.R
 import bi.mib.madeinburundi.data.ProfileUpdateRequest
 import bi.mib.madeinburundi.ui.app.components.ProfileTextField
+import bi.mib.madeinburundi.ui.theme.MibShape
+import bi.mib.madeinburundi.ui.theme.MibSpace
 import bi.mib.madeinburundi.ui.viewmodel.AuthViewModel
 import coil.compose.AsyncImage
 import org.koin.androidx.compose.koinViewModel
@@ -84,15 +90,60 @@ fun ProfileScreen(
 	}
 
 	if (!isLoggedIn) {
-		Column(
-			modifier = Modifier.fillMaxSize().padding(24.dp),
-			horizontalAlignment = Alignment.CenterHorizontally,
-			verticalArrangement = androidx.compose.foundation.layout.Arrangement.Center
+		Box(
+			modifier = Modifier
+				.fillMaxSize()
+				.padding(MibSpace.lg),
+			contentAlignment = Alignment.Center
 		) {
-			Text("Connectez-vous pour voir votre profil.", style = MaterialTheme.typography.bodyLarge)
-			Spacer(Modifier.height(16.dp))
-			Button(onClick = onLoginNeeded, modifier = Modifier.fillMaxWidth()) {
-				Text("Se connecter")
+			Surface(
+				shape = MibShape.cardLarge,
+				color = MaterialTheme.colorScheme.surface,
+				border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+			) {
+				Column(
+					modifier = Modifier.padding(MibSpace.lg),
+					horizontalAlignment = Alignment.CenterHorizontally
+				) {
+					Box(
+						modifier = Modifier
+							.size(84.dp)
+							.background(MaterialTheme.colorScheme.primaryContainer, CircleShape),
+						contentAlignment = Alignment.Center
+					) {
+						Icon(
+							imageVector = Icons.Filled.Person,
+							contentDescription = null,
+							tint = MaterialTheme.colorScheme.primary,
+							modifier = Modifier.size(42.dp)
+						)
+					}
+					Spacer(Modifier.height(MibSpace.md))
+					Text(
+						text = "Votre profil vous attend",
+						style = MaterialTheme.typography.titleLarge,
+						fontWeight = FontWeight.Bold,
+						color = MaterialTheme.colorScheme.onSurface,
+						textAlign = TextAlign.Center
+					)
+					Spacer(Modifier.height(6.dp))
+					Text(
+						text = "Connectez-vous pour suivre vos commandes et gérer vos informations.",
+						style = MaterialTheme.typography.bodyMedium,
+						color = MaterialTheme.colorScheme.onSurfaceVariant,
+						textAlign = TextAlign.Center
+					)
+					Spacer(Modifier.height(MibSpace.lg))
+					Button(
+						onClick = onLoginNeeded,
+						modifier = Modifier
+							.fillMaxWidth()
+							.height(52.dp),
+						shape = MibShape.pill
+					) {
+						Text("Se connecter", fontWeight = FontWeight.Bold)
+					}
+				}
 			}
 		}
 		return
@@ -102,40 +153,48 @@ fun ProfileScreen(
 		modifier = Modifier
 			.fillMaxSize()
 			.verticalScroll(rememberScrollState())
-			.padding(16.dp),
-		horizontalAlignment = Alignment.CenterHorizontally
+			.padding(horizontal = MibSpace.lg, vertical = MibSpace.md)
 	) {
-		val picture = profile?.user?.profilePicture
-		AsyncImage(
-			model = picture?.takeIf { it.isNotBlank() } ?: R.drawable.person,
-			contentDescription = "Photo de profil",
-			contentScale = ContentScale.Crop,
-			placeholder = painterResource(R.drawable.person),
-			error = painterResource(R.drawable.person),
-			modifier = Modifier
-				.size(120.dp)
-				.clip(CircleShape)
-				.background(MaterialTheme.colorScheme.surfaceVariant)
+		ProfileHeader(
+			firstName = profile?.user?.firstName.orEmpty(),
+			lastName = profile?.user?.lastName.orEmpty(),
+			email = profile?.user?.email.orEmpty(),
+			picture = profile?.user?.profilePicture,
+			clientType = profile?.clientType.orEmpty()
 		)
-		Spacer(Modifier.height(16.dp))
-		Text(
-			text = "${profile?.user?.firstName.orEmpty()} ${profile?.user?.lastName.orEmpty()}".trim(),
-			style = MaterialTheme.typography.titleLarge,
-			fontWeight = FontWeight.Bold
-		)
-		Text(text = profile?.user?.email.orEmpty(), style = MaterialTheme.typography.bodyMedium)
 
 		state.error?.let {
-			Spacer(Modifier.height(8.dp))
-			Text(text = it, color = MaterialTheme.colorScheme.error)
+			Spacer(Modifier.height(MibSpace.md))
+			Surface(
+				modifier = Modifier.fillMaxWidth(),
+				shape = MibShape.card,
+				color = MaterialTheme.colorScheme.errorContainer
+			) {
+				Text(
+					text = it,
+					color = MaterialTheme.colorScheme.onErrorContainer,
+					style = MaterialTheme.typography.bodySmall,
+					modifier = Modifier.padding(MibSpace.md)
+				)
+			}
 		}
 		if (state.isLoading) {
-			Spacer(Modifier.height(8.dp))
-			CircularProgressIndicator(modifier = Modifier.size(24.dp))
+			Spacer(Modifier.height(MibSpace.md))
+			Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+				CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 2.dp)
+			}
 		}
 
-		Spacer(Modifier.height(16.dp))
+		Spacer(Modifier.height(MibSpace.lg))
+
 		if (isEditMode) {
+			Text(
+				text = "Modifier mes informations",
+				style = MaterialTheme.typography.titleMedium,
+				fontWeight = FontWeight.Bold,
+				color = MaterialTheme.colorScheme.onBackground
+			)
+			Spacer(Modifier.height(MibSpace.sm))
 			ProfileTextField(
 				value = firstName,
 				onValueChange = { firstName = it },
@@ -192,7 +251,7 @@ fun ProfileScreen(
 				keyboardType = KeyboardType.Text,
 				imeAction = ImeAction.Done
 			)
-			Spacer(Modifier.height(16.dp))
+			Spacer(Modifier.height(MibSpace.md))
 			Button(
 				onClick = {
 					authViewModel.updateProfile(
@@ -208,41 +267,153 @@ fun ProfileScreen(
 					)
 					isEditMode = false
 				},
-				modifier = Modifier.fillMaxWidth()
+				modifier = Modifier
+					.fillMaxWidth()
+					.height(52.dp),
+				shape = MibShape.pill
 			) {
-				Text("Enregistrer")
+				Text("Enregistrer", fontWeight = FontWeight.Bold)
 			}
+			Spacer(Modifier.height(MibSpace.sm))
 			OutlinedButton(
 				onClick = { isEditMode = false },
-				modifier = Modifier.fillMaxWidth()
+				modifier = Modifier
+					.fillMaxWidth()
+					.height(52.dp),
+				shape = MibShape.pill
 			) {
 				Text("Annuler")
 			}
 		} else {
-			ProfileInfoItem(
-				label = "Numéro de téléphone",
-				value = profile?.user?.phoneNumber.orEmpty().ifBlank { "-" },
-				icon = Icons.Filled.Phone
-			)
-			ProfileInfoItem(label = "Email", value = profile?.user?.email.orEmpty(), icon = Icons.Filled.Email)
-			ProfileInfoItem(label = "Type de client", value = profile?.clientType.orEmpty(), icon = Icons.Filled.Person)
-			if (profile?.businessName?.isNotBlank() == true) {
-				ProfileInfoItem(label = "Entreprise", value = profile!!.businessName, icon = Icons.Filled.Person)
+			Surface(
+				modifier = Modifier.fillMaxWidth(),
+				shape = MibShape.cardLarge,
+				color = MaterialTheme.colorScheme.surface,
+				border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+			) {
+				Column(modifier = Modifier.padding(horizontal = MibSpace.md, vertical = MibSpace.xs)) {
+					ProfileInfoItem(
+						label = "Numéro de téléphone",
+						value = profile?.user?.phoneNumber.orEmpty().ifBlank { "-" },
+						icon = Icons.Filled.Phone
+					)
+					ProfileInfoItem(
+						label = "Email",
+						value = profile?.user?.email.orEmpty(),
+						icon = Icons.Filled.Email
+					)
+					ProfileInfoItem(
+						label = "Type de client",
+						value = profile?.clientType.orEmpty(),
+						icon = Icons.Filled.Person
+					)
+					if (profile?.businessName?.isNotBlank() == true) {
+						ProfileInfoItem(
+							label = "Entreprise",
+							value = profile!!.businessName,
+							icon = Icons.Filled.Person
+						)
+					}
+					if (profile?.taxNumber?.isNotBlank() == true) {
+						ProfileInfoItem(
+							label = "Numéro fiscal",
+							value = profile!!.taxNumber,
+							icon = Icons.Filled.Person
+						)
+					}
+				}
 			}
-			if (profile?.taxNumber?.isNotBlank() == true) {
-				ProfileInfoItem(label = "Numéro fiscal", value = profile!!.taxNumber, icon = Icons.Filled.Person)
-			}
-			Spacer(Modifier.height(16.dp))
-			Button(onClick = { isEditMode = true }, modifier = Modifier.fillMaxWidth()) {
-				Text("Modifier le profil")
+			Spacer(Modifier.height(MibSpace.md))
+			Button(
+				onClick = { isEditMode = true },
+				modifier = Modifier
+					.fillMaxWidth()
+					.height(52.dp),
+				shape = MibShape.pill
+			) {
+				Text("Modifier le profil", fontWeight = FontWeight.Bold)
 			}
 		}
-		Spacer(Modifier.height(24.dp))
-		OutlinedButton(onClick = {
-			authViewModel.logout()
-			onLogout()
-		}, modifier = Modifier.fillMaxWidth()) {
-			Text("Se déconnecter")
+
+		Spacer(Modifier.height(MibSpace.lg))
+		OutlinedButton(
+			onClick = {
+				authViewModel.logout()
+				onLogout()
+			},
+			modifier = Modifier
+				.fillMaxWidth()
+				.height(52.dp),
+			shape = MibShape.pill,
+			border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.4f))
+		) {
+			Text("Se déconnecter", color = MaterialTheme.colorScheme.error)
+		}
+		Spacer(Modifier.height(MibSpace.lg))
+	}
+}
+
+@Composable
+private fun ProfileHeader(
+	firstName: String,
+	lastName: String,
+	email: String,
+	picture: String?,
+	clientType: String
+) {
+	Surface(
+		modifier = Modifier.fillMaxWidth(),
+		shape = MibShape.cardLarge,
+		color = MaterialTheme.colorScheme.surface,
+		border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+	) {
+		Row(
+			modifier = Modifier.padding(MibSpace.md),
+			verticalAlignment = Alignment.CenterVertically
+		) {
+			AsyncImage(
+				model = picture?.takeIf { it.isNotBlank() } ?: R.drawable.person,
+				contentDescription = "Photo de profil",
+				contentScale = ContentScale.Crop,
+				placeholder = painterResource(R.drawable.person),
+				error = painterResource(R.drawable.person),
+				modifier = Modifier
+					.size(72.dp)
+					.clip(CircleShape)
+					.background(MaterialTheme.colorScheme.surfaceVariant)
+			)
+			Spacer(Modifier.size(MibSpace.md))
+			Column(modifier = Modifier.weight(1f)) {
+				Text(
+					text = "$firstName $lastName".trim().ifBlank { "Mon profil" },
+					style = MaterialTheme.typography.titleMedium,
+					fontWeight = FontWeight.Bold,
+					color = MaterialTheme.colorScheme.onSurface
+				)
+				if (email.isNotBlank()) {
+					Spacer(Modifier.height(2.dp))
+					Text(
+						text = email,
+						style = MaterialTheme.typography.bodySmall,
+						color = MaterialTheme.colorScheme.onSurfaceVariant
+					)
+				}
+				if (clientType.isNotBlank()) {
+					Spacer(Modifier.height(8.dp))
+					Surface(
+						shape = MibShape.pill,
+						color = MaterialTheme.colorScheme.primaryContainer,
+						contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+					) {
+						Text(
+							text = if (clientType == "BUSINESS") "Entreprise" else "Particulier",
+							modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+							style = MaterialTheme.typography.labelSmall,
+							fontWeight = FontWeight.Bold
+						)
+					}
+				}
+			}
 		}
 	}
 }
@@ -255,25 +426,38 @@ fun ProfileInfoItem(
 	modifier: Modifier = Modifier
 ) {
 	Row(
-		modifier = modifier.fillMaxWidth().padding(vertical = 12.dp),
+		modifier = modifier
+			.fillMaxWidth()
+			.padding(vertical = 12.dp),
 		verticalAlignment = Alignment.CenterVertically
 	) {
-		 androidx.compose.material3.Icon(
-			imageVector = icon,
-			contentDescription = label,
-			modifier = Modifier.size(28.dp),
-			tint = MaterialTheme.colorScheme.primary
-		)
-		Spacer(modifier = Modifier.size(16.dp))
+		Box(
+			modifier = Modifier
+				.size(38.dp)
+				.background(MaterialTheme.colorScheme.primaryContainer, CircleShape),
+			contentAlignment = Alignment.Center
+		) {
+			Icon(
+				imageVector = icon,
+				contentDescription = label,
+				modifier = Modifier.size(18.dp),
+				tint = MaterialTheme.colorScheme.primary
+			)
+		}
+		Spacer(Modifier.size(MibSpace.sm))
 		Column {
-			Text(text = label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+			Text(
+				text = label,
+				style = MaterialTheme.typography.labelSmall,
+				color = MaterialTheme.colorScheme.onSurfaceVariant
+			)
 			Text(
 				text = value,
-				style = MaterialTheme.typography.bodyLarge.copy(fontSize = 18.sp),
+				style = MaterialTheme.typography.bodyMedium,
 				fontWeight = FontWeight.SemiBold,
 				color = MaterialTheme.colorScheme.onSurface
 			)
 		}
 	}
-	HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+	HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
 }

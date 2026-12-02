@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import bi.mib.madeinburundi.data.Category
 
@@ -16,8 +15,8 @@ fun CategoryRow(
 	onCategorySelected: (Int?) -> Unit
 ) {
 	LazyRow(
-		horizontalArrangement = Arrangement.spacedBy(12.dp),
-		contentPadding = PaddingValues(vertical = 8.dp)
+		horizontalArrangement = Arrangement.spacedBy(8.dp),
+		contentPadding = PaddingValues(horizontal = 20.dp, vertical = 4.dp)
 	) {
 		item {
 			CategoryItem(
@@ -30,8 +29,7 @@ fun CategoryRow(
 			CategoryItem(
 				categoryName = category.name,
 				isActive = selectedCategoryId == category.id,
-				onClick = { onCategorySelected(category.id) },
-				modifier = Modifier
+				onClick = { onCategorySelected(category.id) }
 			)
 		}
 	}

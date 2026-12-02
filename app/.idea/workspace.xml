@@ -9,15 +9,17 @@
     <option name="autoReloadType" value="NONE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="6257f60b-3264-4717-93a0-cb64d1ab1eec" name="Changes" comment="Refactor application architecture to use Koin-injected ViewModels, migrate authentication flow to Google Sign-In, dynamically inject bearer tokens in the Ktor HTTP client, integrate `AsyncImage` across Compose screens, implement search and product detail screens, and remove legacy static repositories.">
+    <list default="true" id="6257f60b-3264-4717-93a0-cb64d1ab1eec" name="Changes" comment="">
+      <change beforePath="$PROJECT_DIR$/src/main/AndroidManifest.xml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/AndroidManifest.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/bi/mib/madeinburundi/MainActivity.kt" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/bi/mib/madeinburundi/MainActivity.kt" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/bi/mib/madeinburundi/ui/app/nav/NavGraph.kt" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/bi/mib/madeinburundi/ui/app/nav/NavGraph.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/bi/mib/madeinburundi/ui/app/screens/Cart.kt" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/bi/mib/madeinburundi/ui/app/screens/Cart.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/bi/mib/madeinburundi/ui/app/screens/CompanyScreen.kt" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/bi/mib/madeinburundi/ui/app/screens/CompanyScreen.kt" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/bi/mib/madeinburundi/ui/app/screens/HomeScreen.kt" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/bi/mib/madeinburundi/ui/app/screens/HomeScreen.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/bi/mib/madeinburundi/ui/app/sections/CategoryItem.kt" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/bi/mib/madeinburundi/ui/app/sections/CategoryItem.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/bi/mib/madeinburundi/ui/app/sections/ProductList.kt" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/bi/mib/madeinburundi/ui/app/sections/ProductList.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/bi/mib/madeinburundi/ui/theme/Color.kt" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/bi/mib/madeinburundi/ui/theme/Color.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/bi/mib/madeinburundi/ui/theme/Theme.kt" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/bi/mib/madeinburundi/ui/theme/Theme.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/bi/mib/madeinburundi/ui/viewmodel/CategoryViewModel.kt" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/bi/mib/madeinburundi/ui/viewmodel/CategoryViewModel.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/bi/mib/madeinburundi/ui/viewmodel/ManufacturerViewModel.kt" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/bi/mib/madeinburundi/ui/viewmodel/ManufacturerViewModel.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/bi/mib/madeinburundi/ui/viewmodel/ProductViewModel.kt" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/bi/mib/madeinburundi/ui/viewmodel/ProductViewModel.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/bi/mib/madeinburundi/utils/ViewModelUtils.kt" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/bi/mib/madeinburundi/utils/ViewModelUtils.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/res/values/themes.xml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/res/values/themes.xml" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -165,7 +167,8 @@
     <MESSAGE value="Add TokenStorage for bearer token persistence, implement Google login flow, update API client configuration, and refactor Product and Manufacturer data models." />
     <MESSAGE value="Configure API client with base URL and bearer token authentication, implement TokenStorage, add Google sign-in support, update data models and repositories for manufacturers, products, and categories, and integrate AsyncImage in UI components." />
     <MESSAGE value="Refactor application architecture to use Koin-injected ViewModels, migrate authentication flow to Google Sign-In, dynamically inject bearer tokens in the Ktor HTTP client, integrate `AsyncImage` across Compose screens, implement search and product detail screens, and remove legacy static repositories." />
-    <option name="LAST_COMMIT_MESSAGE" value="Refactor application architecture to use Koin-injected ViewModels, migrate authentication flow to Google Sign-In, dynamically inject bearer tokens in the Ktor HTTP client, integrate `AsyncImage` across Compose screens, implement search and product detail screens, and remove legacy static repositories." />
+    <MESSAGE value="Redesign UI layouts and theme styling across the app:&#10;&#10;* Expand color palette with brand color variants and surface tokens for light and dark modes.&#10;* Introduce shared design tokens for shapes (`MibShape`) and spacing (`MibSpace`).&#10;* Redesign `CategoryItem` and cart item layouts with rounded corner pill styling, revised padding, and refreshed typography.&#10;* Add a promotional flash sale banner section to `HomeScreen`.&#10;* Polish Product Details and `ProductCard` layouts with improved image containers, spacing, and CTA button styling.&#10;* Simplify `MainActivity` root view structure by removing unnecessary scaffold padding wrapper." />
+    <option name="LAST_COMMIT_MESSAGE" value="Redesign UI layouts and theme styling across the app:&#10;&#10;* Expand color palette with brand color variants and surface tokens for light and dark modes.&#10;* Introduce shared design tokens for shapes (`MibShape`) and spacing (`MibSpace`).&#10;* Redesign `CategoryItem` and cart item layouts with rounded corner pill styling, revised padding, and refreshed typography.&#10;* Add a promotional flash sale banner section to `HomeScreen`.&#10;* Polish Product Details and `ProductCard` layouts with improved image containers, spacing, and CTA button styling.&#10;* Simplify `MainActivity` root view structure by removing unnecessary scaffold padding wrapper." />
   </component>
   <component name="play_dynamic_filters_status">
     <option name="appIdToCheckInfo">

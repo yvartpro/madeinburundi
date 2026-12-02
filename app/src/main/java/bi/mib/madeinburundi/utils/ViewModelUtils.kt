@@ -47,6 +47,48 @@ fun <T> ViewModel.launchWithState(
 	}
 }
 
+fun <T> ViewModel.launchWithCache(
+	stateFlow: MutableStateFlow<UiState<T>>,
+	block: suspend () -> Result<ApiResponse<T>>,
+	onSuccess: (T?) -> Unit = {},
+	onFailure: (Throwable) -> Unit = {}
+) {
+	val currentData = stateFlow.value.data
+	if (currentData == null) {
+		stateFlow.value = UiState(isLoading = true)
+	} else {
+		stateFlow.value = UiState(isLoading = false, data = currentData)
+	}
+
+	viewModelScope.launch {
+		block().fold(
+			onSuccess = { response ->
+				if (response.success == true) {
+					stateFlow.value = UiState(message = response.message, data = response.data)
+					onSuccess(response.data)
+				} else {
+					val errorMessage = parseApiError(response.error, response.message)
+					if (currentData != null) {
+						stateFlow.value = UiState(data = currentData, error = errorMessage)
+					} else {
+						stateFlow.value = UiState(error = errorMessage)
+					}
+					onFailure(Exception(errorMessage))
+				}
+			},
+			onFailure = { e ->
+				val errorMessage = e.message ?: "Erreur inconnue"
+				if (currentData != null) {
+					stateFlow.value = UiState(data = currentData, error = errorMessage)
+				} else {
+					stateFlow.value = UiState(error = errorMessage)
+				}
+				onFailure(e)
+			}
+		)
+	}
+}
+
 fun parseApiError(errorElement: JsonElement?, fallback: String? = null): String {
 	if (errorElement == null) return fallback ?: "Erreur inconnue"
 	return try {

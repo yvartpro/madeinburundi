@@ -43,6 +43,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import bi.mib.madeinburundi.R
 import bi.mib.madeinburundi.ui.theme.GreenMIB
+import bi.mib.madeinburundi.ui.theme.MibShape
 
 @Composable
 fun InputField(
@@ -51,17 +52,28 @@ fun InputField(
 	onValueChange: (String) -> Unit,
 	labelText: String,
 	keyboardType: KeyboardType = KeyboardType.Text,
-	visualTransformation: VisualTransformation = VisualTransformation.None
+	visualTransformation: VisualTransformation = VisualTransformation.None,
+	leadingIcon: (@Composable () -> Unit)? = null,
+	trailingIcon: (@Composable () -> Unit)? = null
 ){
 	OutlinedTextField(
 		modifier = modifier,
 		value = value,
 		onValueChange = onValueChange,
 		label = {Text(text=labelText)},
+		leadingIcon = leadingIcon,
+		trailingIcon = trailingIcon,
 		keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
-		shape = RoundedCornerShape(percent = 10),
+		shape = MibShape.card,
 		visualTransformation = visualTransformation,
-		singleLine = true
+		singleLine = true,
+		colors = OutlinedTextFieldDefaults.colors(
+			focusedBorderColor = MaterialTheme.colorScheme.primary,
+			unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+			focusedContainerColor = MaterialTheme.colorScheme.surface,
+			unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+			cursorColor = MaterialTheme.colorScheme.primary
+		)
 	)
 }
 
@@ -224,9 +236,12 @@ fun ProfileTextField(
 			imeAction = imeAction
 		),
 		placeholder = placeholderText?.let { {Text(it, style = MaterialTheme.typography.bodySmall)} },
+		shape = MibShape.card,
 		colors = OutlinedTextFieldDefaults.colors(
 			focusedBorderColor = MaterialTheme.colorScheme.primary,
-			unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
+			unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+			focusedContainerColor = MaterialTheme.colorScheme.surface,
+			unfocusedContainerColor = MaterialTheme.colorScheme.surface,
 		)
 	)
 }

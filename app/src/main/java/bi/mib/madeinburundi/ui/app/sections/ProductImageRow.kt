@@ -14,8 +14,8 @@ fun ProductImageRow(
 	onProductClick: (Product) -> Unit
 ) {
 	LazyRow(
-		horizontalArrangement = Arrangement.spacedBy(16.dp),
-		contentPadding = PaddingValues(vertical = 8.dp)
+		horizontalArrangement = Arrangement.spacedBy(12.dp),
+		contentPadding = PaddingValues(horizontal = 20.dp)
 	) {
 		items(products, key = { it.id }) { product ->
 			ProductImageItem(product = product, onClick = { onProductClick(product) })

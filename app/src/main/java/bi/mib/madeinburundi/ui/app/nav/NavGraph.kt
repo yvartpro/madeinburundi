@@ -3,7 +3,9 @@ package bi.mib.madeinburundi.ui.app.nav
 import android.os.Build
 import android.widget.Toast
 import androidx.annotation.RequiresApi
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -13,36 +15,37 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
@@ -55,13 +58,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavDestination
 import androidx.navigation.NavGraph
@@ -76,6 +79,8 @@ import bi.mib.madeinburundi.data.CartStorage
 import bi.mib.madeinburundi.data.Product
 import bi.mib.madeinburundi.ui.app.components.InputField
 import bi.mib.madeinburundi.ui.app.components.PageStructure
+import bi.mib.madeinburundi.ui.app.components.ProductDetailSkeleton
+import bi.mib.madeinburundi.ui.app.components.SearchListSkeleton
 import bi.mib.madeinburundi.ui.app.screens.AuthScreen
 import bi.mib.madeinburundi.ui.app.screens.CartScreen
 import bi.mib.madeinburundi.ui.app.screens.CheckoutSummaryDialog
@@ -83,6 +88,8 @@ import bi.mib.madeinburundi.ui.app.screens.CompanyScreen
 import bi.mib.madeinburundi.ui.app.screens.HomeScreen
 import bi.mib.madeinburundi.ui.app.screens.ProfileScreen
 import bi.mib.madeinburundi.ui.theme.GreenMIB
+import bi.mib.madeinburundi.ui.theme.MibShape
+import bi.mib.madeinburundi.ui.theme.MibSpace
 import bi.mib.madeinburundi.ui.viewmodel.ProductViewModel
 import coil.compose.AsyncImage
 import org.koin.androidx.compose.koinViewModel
@@ -100,9 +107,9 @@ object NavDestinations {
 data class BottomNavItem(val label: String, val icon: Int, val route: String)
 
 val bottomNavItems = listOf(
-	BottomNavItem("Acceuil", R.drawable.home, NavDestinations.HOME),
+	BottomNavItem("Accueil", R.drawable.home, NavDestinations.HOME),
 	BottomNavItem("Business", R.drawable.business, NavDestinations.COMPANIES),
-	BottomNavItem("Pannier", R.drawable.shopping_cart, NavDestinations.CART),
+	BottomNavItem("Panier", R.drawable.shopping_cart, NavDestinations.CART),
 	BottomNavItem("Profil", R.drawable.person, NavDestinations.PROFILE)
 )
 
@@ -123,7 +130,6 @@ fun NavGraph.findStartDestination(): NavDestination {
 }
 
 @RequiresApi(Build.VERSION_CODES.N)
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun EcommerceApp(modifier: Modifier = Modifier) {
 	val navController = rememberNavController()
@@ -204,61 +210,17 @@ fun EcommerceApp(modifier: Modifier = Modifier) {
 		isCheckingOut = false
 	}
 
-	val generalScrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior(rememberTopAppBarState())
-	val cartScreenScrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
-
 	Scaffold(
-		modifier = Modifier.nestedScroll(cartScreenScrollBehavior.nestedScrollConnection),
+		modifier = modifier.fillMaxSize(),
+		containerColor = MaterialTheme.colorScheme.background,
 		topBar = {
-			val isCartScreen = currentRoute == NavDestinations.CART
-			val showBackArrow = currentRoute != NavDestinations.AUTH &&
-				currentRoute != null &&
-				currentRoute != NavDestinations.HOME
-			TopAppBar(
-				title = {
-					when {
-						currentRoute == NavDestinations.CART -> Text("Votre panier")
-						currentRoute == NavDestinations.SEARCH -> Text("Recherche")
-						currentRoute?.startsWith("product") == true -> Text("Produit")
-						else -> Image(
-							painter = painterResource(id = R.drawable.logo),
-							contentDescription = "Logo"
-						)
-					}
-				},
-				scrollBehavior = generalScrollBehavior,
-				navigationIcon = {
-					if (showBackArrow) {
-						IconButton(onClick = { navController.popBackStack() }) {
-							Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Retour", tint = Color.Black)
-						}
-					}
-				},
-				actions = {
-					Row(verticalAlignment = Alignment.CenterVertically) {
-						if (!isCartScreen) {
-							IconButton(onClick = { navController.navigate(NavDestinations.SEARCH) }) {
-								Icon(Icons.Filled.Search, contentDescription = "Rechercher")
-							}
-						}
-						CartBadge(
-							itemCount = cartState.sumOf { it.quantity },
-							onCartClick = {
-								if (currentRoute != NavDestinations.CART) {
-									navController.navigate(NavDestinations.CART)
-								}
-							},
-							modifier = Modifier.padding(end = 8.dp)
-						)
-					}
-				},
-				colors = TopAppBarDefaults.topAppBarColors(
-					containerColor = MaterialTheme.colorScheme.surfaceContainer,
-					titleContentColor = MaterialTheme.colorScheme.onSurface,
-					navigationIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-					actionIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant
+			if (currentRoute != NavDestinations.AUTH) {
+				AppTopBar(
+					currentRoute = currentRoute,
+					navController = navController,
+					cartItemCount = cartState.sumOf { it.quantity }
 				)
-			)
+			}
 		},
 		bottomBar = { BottomBar(navController = navController) }
 	) { innerPadding ->
@@ -291,6 +253,101 @@ fun EcommerceApp(modifier: Modifier = Modifier) {
 			}
 		)
 	}
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun AppTopBar(
+	currentRoute: String?,
+	navController: NavHostController,
+	cartItemCount: Int
+) {
+	val isTopLevel = currentRoute in setOf(
+		NavDestinations.HOME,
+		NavDestinations.COMPANIES,
+		NavDestinations.CART,
+		NavDestinations.PROFILE
+	)
+
+	TopAppBar(
+		title = {
+			if (currentRoute == NavDestinations.HOME) {
+				Row(verticalAlignment = Alignment.CenterVertically) {
+					Image(
+						painter = painterResource(id = R.drawable.logo),
+						contentDescription = null,
+						modifier = Modifier
+							.size(32.dp)
+							.clip(CircleShape),
+						contentScale = ContentScale.Fit
+					)
+					Spacer(Modifier.width(10.dp))
+					Column {
+						Text(
+							text = "Made in Burundi",
+							style = MaterialTheme.typography.titleSmall,
+							fontWeight = FontWeight.ExtraBold,
+							color = MaterialTheme.colorScheme.onBackground
+						)
+						Text(
+							text = "Produits locaux",
+							style = MaterialTheme.typography.labelSmall,
+							color = MaterialTheme.colorScheme.primary
+						)
+					}
+				}
+			} else {
+				Text(
+					text = when (currentRoute) {
+						NavDestinations.CART -> "Votre panier"
+						NavDestinations.COMPANIES -> "Business"
+						NavDestinations.PROFILE -> "Profil"
+						NavDestinations.SEARCH -> "Recherche"
+						else -> "Produit"
+					},
+					style = MaterialTheme.typography.titleLarge,
+					fontWeight = FontWeight.ExtraBold,
+					color = MaterialTheme.colorScheme.onBackground
+				)
+			}
+		},
+		navigationIcon = {
+			if (!isTopLevel && currentRoute != null) {
+				IconButton(onClick = { navController.popBackStack() }) {
+					Icon(
+						imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+						contentDescription = "Retour",
+						tint = MaterialTheme.colorScheme.onSurface
+					)
+				}
+			}
+		},
+		actions = {
+			Row(verticalAlignment = Alignment.CenterVertically) {
+				if (currentRoute != NavDestinations.SEARCH && currentRoute != NavDestinations.CART) {
+					IconButton(onClick = { navController.navigate(NavDestinations.SEARCH) }) {
+						Icon(
+							imageVector = Icons.Filled.Search,
+							contentDescription = "Rechercher",
+							tint = MaterialTheme.colorScheme.onSurface
+						)
+					}
+				}
+				if (currentRoute != NavDestinations.CART) {
+					CartBadge(
+						itemCount = cartItemCount,
+						onCartClick = { navController.navigate(NavDestinations.CART) }
+					)
+				}
+			}
+		},
+		colors = TopAppBarDefaults.topAppBarColors(
+			containerColor = MaterialTheme.colorScheme.background,
+			titleContentColor = MaterialTheme.colorScheme.onBackground,
+			navigationIconContentColor = MaterialTheme.colorScheme.onSurface,
+			actionIconContentColor = MaterialTheme.colorScheme.onSurface
+		)
+	)
 }
 
 @RequiresApi(Build.VERSION_CODES.N)
@@ -327,7 +384,10 @@ fun AppNavigationHost(
 					totalAmount = grandTotal,
 					onRemoveItem = onRemoveItem,
 					isCheckoutLoading = isCheckingOut,
-					onCheckoutClick = onCheckoutClick
+					onCheckoutClick = onCheckoutClick,
+					onContinueShopping = {
+						navController.navigateToBottomBarRoute(NavDestinations.HOME)
+					}
 				)
 			}
 		}
@@ -370,52 +430,204 @@ fun AppNavigationHost(
 fun SearchScreen(navController: NavHostController) {
 	val viewModel: ProductViewModel = koinViewModel()
 	val state by viewModel.productsState.collectAsState()
-	var query by remember { mutableStateOf("") }
+	var query by rememberSaveable { mutableStateOf("") }
 
 	LaunchedEffect(query) {
 		if (query.isNotBlank()) viewModel.loadProducts(search = query)
 	}
 
-	PageStructure {
-		Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
-			InputField(
-				value = query,
-				onValueChange = { query = it },
-				labelText = "Rechercher un produit...",
-				keyboardType = KeyboardType.Text,
-				visualTransformation = VisualTransformation.None
-			)
-			Spacer(modifier = Modifier.height(12.dp))
-			when {
-				state.isLoading -> CircularProgressIndicator(modifier = Modifier.align(Alignment.CenterHorizontally))
-				state.error != null -> Text(text = state.error ?: "Erreur", color = MaterialTheme.colorScheme.error)
-				state.data.isNullOrEmpty() && query.isNotBlank() -> Text("Aucun produit trouvé.")
-				else -> {
-					LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-						items(state.data.orEmpty(), key = { it.id }) { product ->
-							Row(
-								modifier = Modifier
-									.fillMaxWidth()
-									.clickable { navController.navigate("product/${product.slug}") }
-									.padding(8.dp),
-								verticalAlignment = Alignment.CenterVertically
-							) {
-								AsyncImage(
-									model = product.imageUrl,
-									contentDescription = product.name,
-									placeholder = painterResource(R.drawable.shopping_cart),
-									error = painterResource(R.drawable.shopping_cart),
-									modifier = Modifier.size(48.dp)
-								)
-								Spacer(modifier = Modifier.width(12.dp))
-								Column {
-									Text(product.name, style = MaterialTheme.typography.titleSmall)
-									Text("${"%,.0f".format(product.price)} FC", style = MaterialTheme.typography.bodySmall)
-								}
-							}
-						}
+	Column(
+		modifier = Modifier
+			.fillMaxSize()
+			.padding(horizontal = MibSpace.lg, vertical = MibSpace.sm)
+	) {
+		InputField(
+			modifier = Modifier.fillMaxWidth(),
+			value = query,
+			onValueChange = { query = it },
+			labelText = "Rechercher un produit...",
+			keyboardType = KeyboardType.Text,
+			visualTransformation = VisualTransformation.None,
+			leadingIcon = {
+				Icon(
+					imageVector = Icons.Filled.Search,
+					contentDescription = null,
+					tint = MaterialTheme.colorScheme.onSurfaceVariant
+				)
+			},
+			trailingIcon = if (query.isNotBlank()) {
+				{
+					IconButton(onClick = { query = "" }) {
+						Icon(
+							imageVector = Icons.Filled.Close,
+							contentDescription = "Effacer",
+							tint = MaterialTheme.colorScheme.onSurfaceVariant
+						)
 					}
 				}
+			} else {
+				null
+			}
+		)
+		Spacer(Modifier.height(MibSpace.md))
+
+		when {
+			query.isBlank() -> SearchHint()
+			state.isLoading -> SearchListSkeleton()
+			state.error != null -> ErrorCard(
+				message = state.error ?: "Erreur",
+				onRetry = { viewModel.loadProducts(search = query) }
+			)
+			state.data.isNullOrEmpty() -> InfoCard("Aucun produit trouvé pour « $query ».")
+			else -> LazyColumn(
+				modifier = Modifier.fillMaxSize(),
+				contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = MibSpace.lg),
+				verticalArrangement = Arrangement.spacedBy(MibSpace.sm)
+			) {
+				items(state.data.orEmpty(), key = { it.id }) { product ->
+					SearchProductRow(
+						product = product,
+						onClick = { navController.navigate("product/${product.slug}") }
+					)
+				}
+			}
+		}
+	}
+}
+
+@Composable
+private fun SearchHint() {
+	Surface(
+		modifier = Modifier.fillMaxWidth(),
+		shape = MibShape.cardLarge,
+		color = MaterialTheme.colorScheme.surface,
+		border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+	) {
+		Column(
+			modifier = Modifier.padding(MibSpace.lg),
+			horizontalAlignment = Alignment.CenterHorizontally
+		) {
+			Box(
+				modifier = Modifier
+					.size(64.dp)
+					.background(MaterialTheme.colorScheme.primaryContainer, CircleShape),
+				contentAlignment = Alignment.Center
+			) {
+				Icon(
+					imageVector = Icons.Filled.Search,
+					contentDescription = null,
+					tint = MaterialTheme.colorScheme.primary,
+					modifier = Modifier.size(28.dp)
+				)
+			}
+			Spacer(Modifier.height(MibSpace.md))
+			Text(
+				text = "Trouvez votre produit",
+				style = MaterialTheme.typography.titleMedium,
+				fontWeight = FontWeight.Bold,
+				color = MaterialTheme.colorScheme.onSurface
+			)
+			Spacer(Modifier.height(4.dp))
+			Text(
+				text = "Tapez le nom d'un produit pour le trouver.",
+				style = MaterialTheme.typography.bodyMedium,
+				color = MaterialTheme.colorScheme.onSurfaceVariant,
+				textAlign = androidx.compose.ui.text.style.TextAlign.Center
+			)
+		}
+	}
+}
+
+@Composable
+private fun SearchProductRow(product: Product, onClick: () -> Unit) {
+	Card(
+		modifier = Modifier
+			.fillMaxWidth()
+			.clickable(onClick = onClick),
+		shape = MibShape.card,
+		colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+		elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+		border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+	) {
+		Row(
+			modifier = Modifier.padding(MibSpace.sm),
+			verticalAlignment = Alignment.CenterVertically
+		) {
+			AsyncImage(
+				model = product.imageUrl,
+				contentDescription = product.name,
+				placeholder = painterResource(R.drawable.shopping_cart),
+				error = painterResource(R.drawable.shopping_cart),
+				contentScale = ContentScale.Crop,
+				modifier = Modifier
+					.size(68.dp)
+					.clip(MibShape.image)
+			)
+			Spacer(Modifier.width(MibSpace.md))
+			Column(Modifier.weight(1f)) {
+				Text(
+					text = product.name,
+					style = MaterialTheme.typography.titleSmall,
+					fontWeight = FontWeight.Bold,
+					maxLines = 2,
+					overflow = TextOverflow.Ellipsis,
+					color = MaterialTheme.colorScheme.onSurface
+				)
+				if (product.companyName.isNotBlank()) {
+					Spacer(Modifier.height(2.dp))
+					Text(
+						text = product.companyName,
+						style = MaterialTheme.typography.labelSmall,
+						color = MaterialTheme.colorScheme.onSurfaceVariant,
+						maxLines = 1,
+						overflow = TextOverflow.Ellipsis
+					)
+				}
+				Spacer(Modifier.height(6.dp))
+				Text(
+					text = "${"%,.0f".format(product.price)} FC",
+					style = MaterialTheme.typography.titleSmall,
+					fontWeight = FontWeight.ExtraBold,
+					color = MaterialTheme.colorScheme.primary
+				)
+			}
+		}
+	}
+}
+
+@Composable
+private fun InfoCard(message: String) {
+	Surface(
+		modifier = Modifier.fillMaxWidth(),
+		shape = MibShape.card,
+		color = MaterialTheme.colorScheme.surface,
+		border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+	) {
+		Text(
+			text = message,
+			modifier = Modifier.padding(MibSpace.lg),
+			style = MaterialTheme.typography.bodyMedium,
+			color = MaterialTheme.colorScheme.onSurfaceVariant
+		)
+	}
+}
+
+@Composable
+private fun ErrorCard(message: String, onRetry: () -> Unit) {
+	Surface(
+		modifier = Modifier.fillMaxWidth(),
+		shape = MibShape.card,
+		color = MaterialTheme.colorScheme.errorContainer
+	) {
+		Column(Modifier.padding(MibSpace.lg)) {
+			Text(
+				text = message,
+				color = MaterialTheme.colorScheme.onErrorContainer,
+				style = MaterialTheme.typography.bodyMedium
+			)
+			Spacer(Modifier.height(MibSpace.md))
+			Button(onClick = onRetry, shape = MibShape.pill) {
+				Text("Réessayer")
 			}
 		}
 	}
@@ -435,11 +647,24 @@ fun ProductDetailScreen(
 
 	PageStructure {
 		when {
-			state.isLoading -> Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-				CircularProgressIndicator(color = GreenMIB)
+			state.isLoading -> Box(
+				modifier = Modifier
+					.fillMaxSize()
+					.padding(top = MibSpace.sm),
+				contentAlignment = Alignment.TopCenter
+			) {
+				ProductDetailSkeleton()
 			}
-			state.error != null -> Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-				Text(text = state.error ?: "Erreur", color = MaterialTheme.colorScheme.error)
+			state.error != null -> Box(
+				modifier = Modifier
+					.fillMaxSize()
+					.padding(MibSpace.lg),
+				contentAlignment = Alignment.TopCenter
+			) {
+				ErrorCard(
+					message = state.error ?: "Erreur",
+					onRetry = { viewModel.loadProduct(slug) }
+				)
 			}
 			state.data != null -> {
 				val product = state.data!!
@@ -447,105 +672,124 @@ fun ProductDetailScreen(
 					modifier = Modifier
 						.fillMaxSize()
 						.verticalScroll(rememberScrollState())
-						.padding(20.dp),
-					verticalArrangement = Arrangement.spacedBy(16.dp)
+						.padding(horizontal = MibSpace.lg, vertical = MibSpace.sm)
 				) {
-					androidx.compose.material3.Surface(
-						modifier = Modifier
-							.fillMaxWidth()
-							.height(300.dp),
-						shape = RoundedCornerShape(24.dp),
-						color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-						tonalElevation = 2.dp
-					) {
-						Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
-							AsyncImage(
-								model = product.imageUrl,
-								contentDescription = product.name,
-								contentScale = ContentScale.Crop,
-								placeholder = painterResource(R.drawable.shopping_cart),
-								error = painterResource(R.drawable.shopping_cart),
-								modifier = Modifier
-									.fillMaxSize()
-									.clip(RoundedCornerShape(24.dp))
-							)
-						}
-					}
-
-					Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-						Text(
-							text = product.category.ifBlank { "Catégorie" },
-							style = MaterialTheme.typography.labelMedium,
-							color = GreenMIB,
-							fontWeight = FontWeight.Bold
-						)
-						Text(
-							text = product.name,
-							style = MaterialTheme.typography.headlineMedium,
-							fontWeight = FontWeight.Bold
-						)
-						if (product.companyName.isNotBlank()) {
-							Text(
-								text = "Par ${product.companyName}",
-								style = MaterialTheme.typography.bodyMedium,
-								color = MaterialTheme.colorScheme.onSurfaceVariant
-							)
-						}
-					}
-
-					Row(
+					Card(
 						modifier = Modifier.fillMaxWidth(),
-						verticalAlignment = Alignment.CenterVertically,
-						horizontalArrangement = Arrangement.SpaceBetween
+						shape = MibShape.cardLarge,
+						colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+						elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+						border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
 					) {
-						Text(
-							text = "${"%,.0f".format(product.price)} FC",
-							style = MaterialTheme.typography.headlineSmall,
-							fontWeight = FontWeight.ExtraBold,
-							color = GreenMIB
-						)
-						Text(
-							text = "Min. req: ${product.minimumOrderQuantity}",
-							style = MaterialTheme.typography.bodySmall,
-							color = MaterialTheme.colorScheme.onSurfaceVariant
+						AsyncImage(
+							model = product.imageUrl,
+							contentDescription = product.name,
+							contentScale = ContentScale.Crop,
+							placeholder = painterResource(R.drawable.shopping_cart),
+							error = painterResource(R.drawable.shopping_cart),
+							modifier = Modifier
+								.fillMaxWidth()
+								.height(300.dp)
 						)
 					}
-
-					if (product.description.isNotBlank()) {
-						Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+					Spacer(Modifier.height(MibSpace.lg))
+					if (product.companyName.isNotBlank()) {
+						Surface(
+							shape = MibShape.pill,
+							color = MaterialTheme.colorScheme.primaryContainer,
+							contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+						) {
 							Text(
-								text = "Description",
-								style = MaterialTheme.typography.titleSmall,
+								text = product.companyName,
+								modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp),
+								style = MaterialTheme.typography.labelMedium,
 								fontWeight = FontWeight.Bold
 							)
-							Text(
-								text = product.description,
-								style = MaterialTheme.typography.bodyMedium,
-								color = MaterialTheme.colorScheme.onSurfaceVariant
-							)
+						}
+						Spacer(Modifier.height(MibSpace.sm))
+					}
+					Text(
+						text = product.name,
+						style = MaterialTheme.typography.headlineSmall,
+						fontWeight = FontWeight.ExtraBold,
+						color = MaterialTheme.colorScheme.onSurface
+					)
+					Spacer(Modifier.height(MibSpace.sm))
+					Row(verticalAlignment = Alignment.CenterVertically) {
+						Text(
+							text = "${"%,.0f".format(product.price)} FC",
+							style = MaterialTheme.typography.headlineMedium,
+							fontWeight = FontWeight.ExtraBold,
+							color = MaterialTheme.colorScheme.primary
+						)
+						Spacer(Modifier.weight(1f))
+						ProductMetaChip("Min. ${product.minimumOrderQuantity}")
+					}
+					Spacer(Modifier.height(MibSpace.md))
+					Row(horizontalArrangement = Arrangement.spacedBy(MibSpace.sm)) {
+						ProductMetaChip(product.category.ifBlank { "Produit" })
+						if (!product.unit.isNullOrBlank()) {
+							ProductMetaChip(product.unit)
 						}
 					}
-
-					Spacer(modifier = Modifier.height(12.dp))
-
+					if (product.description.isNotBlank()) {
+						Spacer(Modifier.height(MibSpace.lg))
+						Surface(
+							modifier = Modifier.fillMaxWidth(),
+							shape = MibShape.cardLarge,
+							color = MaterialTheme.colorScheme.surface,
+							border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+						) {
+							Column(Modifier.padding(MibSpace.md)) {
+								Text(
+									text = "Description",
+									style = MaterialTheme.typography.titleSmall,
+									fontWeight = FontWeight.Bold,
+									color = MaterialTheme.colorScheme.onSurface
+								)
+								Spacer(Modifier.height(MibSpace.sm))
+								Text(
+									text = product.description,
+									style = MaterialTheme.typography.bodyMedium,
+									color = MaterialTheme.colorScheme.onSurfaceVariant
+								)
+							}
+						}
+					}
+					Spacer(Modifier.height(MibSpace.lg))
 					Button(
 						onClick = { onAddToCart(product) },
 						modifier = Modifier
 							.fillMaxWidth()
-							.height(52.dp),
-						shape = RoundedCornerShape(50),
-						colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = GreenMIB)
+							.height(56.dp),
+						shape = MibShape.pill
 					) {
 						Text(
-							text = "Ajouter au panier",
+							"Ajouter au panier",
 							style = MaterialTheme.typography.titleMedium,
-							color = Color.White,
 							fontWeight = FontWeight.Bold
 						)
 					}
+					Spacer(Modifier.height(MibSpace.lg))
 				}
 			}
 		}
+	}
+}
+
+@Composable
+private fun ProductMetaChip(text: String) {
+	Surface(
+		shape = MibShape.pill,
+		color = MaterialTheme.colorScheme.primaryContainer,
+		contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+	) {
+		Text(
+			text = text,
+			modifier = Modifier.padding(horizontal = MibSpace.md, vertical = MibSpace.xs),
+			style = MaterialTheme.typography.labelMedium,
+			fontWeight = FontWeight.SemiBold
+		)
 	}
 }
 
@@ -556,11 +800,24 @@ fun CartBadge(
 	modifier: Modifier = Modifier
 ) {
 	BadgedBox(
-		badge = { if (itemCount > 0) Badge { Text(text = itemCount.toString()) } },
+		badge = {
+			if (itemCount > 0) {
+				Badge(
+					containerColor = MaterialTheme.colorScheme.primary,
+					contentColor = MaterialTheme.colorScheme.onPrimary
+				) {
+					Text(text = itemCount.toString())
+				}
+			}
+		},
 		modifier = modifier
 	) {
 		IconButton(onClick = onCartClick) {
-			Icon(Icons.Filled.ShoppingCart, contentDescription = "Panier")
+			Icon(
+				imageVector = Icons.Filled.ShoppingCart,
+				contentDescription = "Panier",
+				tint = MaterialTheme.colorScheme.onSurface
+			)
 		}
 	}
 }
@@ -572,31 +829,74 @@ fun BottomBar(navController: NavHostController) {
 	val showBottomBar = bottomNavItems.any { it.route == currentRoute }
 
 	if (showBottomBar) {
-		NavigationBar {
-			bottomNavItems.forEach { item ->
-				NavigationBarItem(
-					selected = currentRoute == item.route,
-					onClick = {
-						if (currentRoute != item.route) {
-							navController.navigateToBottomBarRoute(item.route)
+		Box(
+			modifier = Modifier
+				.fillMaxWidth()
+				.navigationBarsPadding()
+				.padding(horizontal = MibSpace.md, vertical = MibSpace.sm),
+			contentAlignment = Alignment.Center
+		) {
+			Surface(
+				modifier = Modifier
+					.fillMaxWidth()
+					.height(80.dp),
+				shape = MibShape.pill,
+				color = MaterialTheme.colorScheme.surface,
+				border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+				shadowElevation = 12.dp,
+				tonalElevation = 0.dp
+			) {
+				Row(
+					modifier = Modifier
+						.fillMaxWidth()
+						.padding(horizontal = MibSpace.xs, vertical = 6.dp),
+					verticalAlignment = Alignment.CenterVertically,
+					horizontalArrangement = Arrangement.SpaceEvenly
+				) {
+					bottomNavItems.forEach { item ->
+						val selected = currentRoute == item.route
+						Column(
+							modifier = Modifier
+								.weight(1f)
+								.clip(MibShape.card)
+								.clickable {
+									if (!selected) {
+										navController.navigateToBottomBarRoute(item.route)
+									}
+								}
+								.padding(vertical = 5.dp),
+							horizontalAlignment = Alignment.CenterHorizontally
+						) {
+							Box(
+								modifier = Modifier
+									.size(36.dp)
+									.clip(CircleShape)
+									.background(
+										if (selected) MaterialTheme.colorScheme.primary
+										else Color.Transparent
+									),
+								contentAlignment = Alignment.Center
+							) {
+								Icon(
+									painter = painterResource(id = item.icon),
+									contentDescription = item.label,
+									tint = if (selected) MaterialTheme.colorScheme.onPrimary
+									else MaterialTheme.colorScheme.onSurfaceVariant,
+									modifier = Modifier.size(20.dp)
+								)
+							}
+							Spacer(Modifier.height(2.dp))
+							Text(
+								text = item.label,
+								style = MaterialTheme.typography.labelSmall,
+								fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+								color = if (selected) MaterialTheme.colorScheme.primary
+								else MaterialTheme.colorScheme.onSurfaceVariant,
+								maxLines = 1
+							)
 						}
-					},
-					icon = {
-						Icon(
-							painter = painterResource(id = item.icon),
-							contentDescription = item.label
-						)
-					},
-					label = { Text(item.label) },
-					alwaysShowLabel = true,
-					colors = NavigationBarItemDefaults.colors(
-						selectedIconColor = GreenMIB,
-						selectedTextColor = GreenMIB,
-						unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-						unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
-						indicatorColor = Color.Transparent
-					)
-				)
+					}
+				}
 			}
 		}
 	}
