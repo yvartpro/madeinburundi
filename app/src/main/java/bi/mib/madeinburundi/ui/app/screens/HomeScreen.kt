@@ -1,7 +1,6 @@
 package bi.mib.madeinburundi.ui.app.screens
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -15,14 +14,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -37,10 +30,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
 import bi.mib.madeinburundi.data.Product
 import bi.mib.madeinburundi.ui.app.components.ProductListSkeleton
@@ -87,12 +78,6 @@ fun HomeScreen(
 		item {
 			HomeHeader(
 				onSearchClick = { navController.navigate(NavDestinations.SEARCH) }
-			)
-		}
-
-		item {
-			PromoBanner(
-				onDiscoverClick = { navController.navigate(NavDestinations.SEARCH) }
 			)
 		}
 
@@ -209,82 +194,6 @@ private fun HomeHeader(onSearchClick: () -> Unit) {
 					style = MaterialTheme.typography.bodyMedium,
 					color = MaterialTheme.colorScheme.onSurfaceVariant
 				)
-			}
-		}
-	}
-}
-
-@Composable
-private fun PromoBanner(onDiscoverClick: () -> Unit) {
-	Card(
-		modifier = Modifier
-			.fillMaxWidth()
-			.padding(horizontal = MibSpace.lg, vertical = MibSpace.md),
-		shape = MibShape.cardLarge,
-		colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primary),
-		elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
-	) {
-		Box(modifier = Modifier.fillMaxWidth()) {
-			Box(
-				modifier = Modifier
-					.align(Alignment.CenterEnd)
-					.size(150.dp)
-					.background(Color.White.copy(alpha = 0.08f), CircleShape)
-			)
-			Box(
-				modifier = Modifier
-					.align(Alignment.BottomEnd)
-					.padding(end = 8.dp, bottom = 8.dp)
-					.size(76.dp)
-					.background(Color.White.copy(alpha = 0.10f), CircleShape)
-			)
-			Column(
-				modifier = Modifier
-					.fillMaxWidth()
-					.padding(20.dp)
-			) {
-				Surface(
-					shape = MibShape.pill,
-					color = Color.White.copy(alpha = 0.18f),
-					contentColor = Color.White
-				) {
-					Text(
-						text = "MADE IN BURUNDI",
-						modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp),
-						style = MaterialTheme.typography.labelSmall,
-						fontWeight = FontWeight.Bold,
-						letterSpacing = 1.sp
-					)
-				}
-				Spacer(Modifier.height(MibSpace.md))
-				Text(
-					text = "Le meilleur du Burundi,\nchez vous",
-					color = Color.White,
-					style = MaterialTheme.typography.headlineSmall,
-					fontWeight = FontWeight.ExtraBold,
-					lineHeight = 30.sp
-				)
-				Spacer(Modifier.height(6.dp))
-				Text(
-					text = "Des produits locaux, à portée de main.",
-					color = Color.White.copy(alpha = 0.85f),
-					style = MaterialTheme.typography.bodySmall
-				)
-				Spacer(Modifier.height(MibSpace.md))
-				Button(
-					onClick = onDiscoverClick,
-					shape = MibShape.pill,
-					colors = ButtonDefaults.buttonColors(
-						containerColor = Color.White,
-						contentColor = MaterialTheme.colorScheme.primary
-					),
-					contentPadding = androidx.compose.foundation.layout.PaddingValues(
-						horizontal = 20.dp,
-						vertical = 10.dp
-					)
-				) {
-					Text("Découvrir", fontWeight = FontWeight.Bold)
-				}
 			}
 		}
 	}

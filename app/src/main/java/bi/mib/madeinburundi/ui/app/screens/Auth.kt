@@ -96,115 +96,73 @@ fun AuthScreen(
 			.fillMaxSize()
 			.background(MaterialTheme.colorScheme.background)
 	) {
-		Box(
-			modifier = Modifier
-				.align(Alignment.TopEnd)
-				.padding(end = 24.dp, top = 24.dp)
-				.size(140.dp)
-				.background(MaterialTheme.colorScheme.primaryContainer, CircleShape)
-		)
-		Box(
-			modifier = Modifier
-				.align(Alignment.BottomStart)
-				.padding(start = 16.dp, bottom = 16.dp)
-				.size(96.dp)
-				.background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f), CircleShape)
-		)
-
 		Column(
 			modifier = Modifier
 				.fillMaxSize()
 				.verticalScroll(rememberScrollState())
-				.padding(MibSpace.lg),
+				.padding(horizontal = MibSpace.lg, vertical = 36.dp),
 			verticalArrangement = Arrangement.Center,
 			horizontalAlignment = Alignment.CenterHorizontally
 		) {
-			Surface(
-				modifier = Modifier.fillMaxWidth(),
-				shape = MibShape.cardLarge,
-				color = MaterialTheme.colorScheme.surface,
+			Box(
+				modifier = Modifier.size(112.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer),
+				contentAlignment = Alignment.Center
+			) {
+				Image(
+					painter = painterResource(id = R.drawable.logo),
+					contentDescription = "Made In Burundi",
+					modifier = Modifier.size(84.dp), contentScale = ContentScale.Fit
+				)
+			}
+			Spacer(Modifier.height(30.dp))
+			Text("Achetez local,\nvivez mieux.", color = MaterialTheme.colorScheme.onBackground,
+				style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold,
+				textAlign = TextAlign.Center)
+			Spacer(Modifier.height(MibSpace.sm))
+			Text(
+				text = "Découvrez les produits fabriqués au Burundi et soutenez les entreprises locales.",
+				style = MaterialTheme.typography.bodyLarge,
+				color = MaterialTheme.colorScheme.onSurfaceVariant,
+				textAlign = TextAlign.Center
+			)
+
+			val message = authState.error ?: authState.message
+			if (!message.isNullOrBlank()) {
+				Spacer(Modifier.height(MibSpace.md))
+				Text(text = message,
+					color = if (authState.error != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
+					style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center)
+			}
+
+			Spacer(Modifier.height(34.dp))
+			Button(
+				onClick = { signInLauncher.launch(googleSignInClient.signInIntent) },
+				enabled = !authState.isLoading,
+				modifier = Modifier.fillMaxWidth().height(56.dp),
+				shape = MibShape.pill,
+				colors = androidx.compose.material3.ButtonDefaults.buttonColors(
+					containerColor = Color.White, contentColor = Color(0xFF202124)
+				),
 				border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
 			) {
-				Column(
-					modifier = Modifier.padding(MibSpace.lg),
-					horizontalAlignment = Alignment.CenterHorizontally
-				) {
-					Box(
-						modifier = Modifier
-							.size(104.dp)
-							.clip(CircleShape)
-							.background(MaterialTheme.colorScheme.primaryContainer),
-						contentAlignment = Alignment.Center
-					) {
-						Image(
-							painter = painterResource(id = R.drawable.logo),
-							contentDescription = "Made In Burundi",
-							modifier = Modifier.size(76.dp),
-							contentScale = ContentScale.Fit
-						)
-					}
-					Spacer(Modifier.height(MibSpace.lg))
-					Text(
-						text = "Bienvenue sur\nMade In Burundi",
-						color = MaterialTheme.colorScheme.onSurface,
-						style = MaterialTheme.typography.headlineSmall,
-						fontWeight = FontWeight.ExtraBold,
-						textAlign = TextAlign.Center
-					)
-					Spacer(Modifier.height(MibSpace.sm))
-					Text(
-						text = "Connectez-vous avec votre compte Google pour acheter les produits fabriqués au Burundi.",
-						style = MaterialTheme.typography.bodyMedium,
-						color = MaterialTheme.colorScheme.onSurfaceVariant,
-						textAlign = TextAlign.Center
-					)
-
-					val message = authState.error ?: authState.message
-					if (!message.isNullOrBlank()) {
-						Spacer(Modifier.height(MibSpace.md))
-						Text(
-							text = message,
-							color = if (authState.error != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
-							style = MaterialTheme.typography.bodySmall,
-							textAlign = TextAlign.Center
-						)
-					}
-
-					Spacer(Modifier.height(MibSpace.lg))
-					Button(
-						onClick = { signInLauncher.launch(googleSignInClient.signInIntent) },
-						enabled = !authState.isLoading,
-						modifier = Modifier
-							.fillMaxWidth()
-							.height(54.dp),
-						shape = MibShape.pill
-					) {
-						if (authState.isLoading) {
-							CircularProgressIndicator(
-								color = MaterialTheme.colorScheme.onPrimary,
-								modifier = Modifier.size(20.dp),
-								strokeWidth = 2.dp
-							)
-						} else {
-							Text(
-								"Se connecter avec Google",
-								style = MaterialTheme.typography.titleSmall,
-								fontWeight = FontWeight.Bold
-							)
-						}
-					}
-					Spacer(Modifier.height(MibSpace.sm))
-					TextButton(onClick = onBackClick) {
-						Text("Retour à l'accueil", color = MaterialTheme.colorScheme.onSurfaceVariant)
-					}
+				if (authState.isLoading) {
+					CircularProgressIndicator(color = MaterialTheme.colorScheme.primary,
+						modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
+				} else {
+					Text("G", color = Color(0xFF4285F4), fontWeight = FontWeight.ExtraBold,
+						style = MaterialTheme.typography.titleMedium)
+					Spacer(Modifier.size(MibSpace.sm))
+					Text("Continuer avec Google", style = MaterialTheme.typography.titleSmall,
+						fontWeight = FontWeight.SemiBold)
 				}
 			}
-			Spacer(Modifier.height(MibSpace.lg))
-			Text(
-				text = "Made in Burundi · Produits locaux",
-				style = MaterialTheme.typography.labelSmall,
-				color = MaterialTheme.colorScheme.onSurfaceVariant
-			)
+			Spacer(Modifier.height(MibSpace.sm))
+			TextButton(onClick = onBackClick) {
+				Text("Retour à l'accueil", color = MaterialTheme.colorScheme.onSurfaceVariant)
+			}
+			Spacer(Modifier.height(40.dp))
+			Text("Made in Burundi · Produits locaux", style = MaterialTheme.typography.labelSmall,
+				color = MaterialTheme.colorScheme.onSurfaceVariant)
 		}
 	}
 }

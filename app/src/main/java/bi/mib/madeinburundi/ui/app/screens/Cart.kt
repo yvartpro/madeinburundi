@@ -21,9 +21,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -35,7 +33,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedIconButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -356,34 +353,3 @@ fun SmallIconButton(
 	}
 }
 
-@Composable
-fun CheckoutSummaryDialog(
-	checkoutMessage: String,
-	onDismiss: () -> Unit,
-	onConfirm: () -> Unit
-) {
-	AlertDialog(
-		onDismissRequest = onDismiss,
-		title = {
-			Text(
-				"Confirmation de commande",
-				fontWeight = FontWeight.Bold,
-				style = MaterialTheme.typography.headlineSmall
-			)
-		},
-		text = { Text(checkoutMessage, style = MaterialTheme.typography.bodyMedium) },
-		confirmButton = {
-			Button(
-				onClick = onConfirm,
-				shape = MibShape.pill,
-				colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
-			) {
-				Text("OK")
-			}
-		},
-		dismissButton = { TextButton(onClick = onDismiss) { Text("Fermer") } },
-		containerColor = MaterialTheme.colorScheme.surface,
-		titleContentColor = MaterialTheme.colorScheme.onSurface,
-		textContentColor = MaterialTheme.colorScheme.onSurfaceVariant
-	)
-}

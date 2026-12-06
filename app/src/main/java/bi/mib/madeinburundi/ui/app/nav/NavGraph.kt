@@ -48,6 +48,7 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -84,9 +85,10 @@ import bi.mib.madeinburundi.ui.app.components.ProductDetailSkeleton
 import bi.mib.madeinburundi.ui.app.components.SearchListSkeleton
 import bi.mib.madeinburundi.ui.app.screens.AuthScreen
 import bi.mib.madeinburundi.ui.app.screens.CartScreen
-import bi.mib.madeinburundi.ui.app.screens.CheckoutSummaryDialog
+import bi.mib.madeinburundi.ui.app.screens.CheckoutScreen
 import bi.mib.madeinburundi.ui.app.screens.CompanyScreen
 import bi.mib.madeinburundi.ui.app.screens.HomeScreen
+import bi.mib.madeinburundi.ui.app.screens.OrdersScreen
 import bi.mib.madeinburundi.ui.app.screens.ProfileScreen
 import bi.mib.madeinburundi.ui.theme.GreenMIB
 import bi.mib.madeinburundi.ui.theme.MibShape
@@ -99,6 +101,8 @@ object NavDestinations {
 	const val AUTH = "auth"
 	const val HOME = "home"
 	const val CART = "cart"
+	const val CHECKOUT = "checkout"
+	const val ORDERS = "orders"
 	const val COMPANIES = "companies"
 	const val PROFILE = "profile"
 	const val SEARCH = "search"
@@ -110,7 +114,7 @@ data class BottomNavItem(val label: String, val icon: Int, val route: String)
 val bottomNavItems = listOf(
 	BottomNavItem("Accueil", R.drawable.home, NavDestinations.HOME),
 	BottomNavItem("Business", R.drawable.business, NavDestinations.COMPANIES),
-	BottomNavItem("Panier", R.drawable.shopping_cart, NavDestinations.CART),
+	BottomNavItem("Commandes", R.drawable.orders, NavDestinations.ORDERS),
 	BottomNavItem("Profil", R.drawable.person, NavDestinations.PROFILE)
 )
 
@@ -189,26 +193,13 @@ fun EcommerceApp(modifier: Modifier = Modifier) {
 		persistCart()
 	}
 
-	val grandTotal = remember(cartState) { cartState.sumOf { it.product.price * it.quantity } }
+	val grandTotal by remember { derivedStateOf { cartState.sumOf { it.product.price * it.quantity } } }
 
-	var showCheckoutDialog by rememberSaveable { mutableStateOf(false) }
-	var checkoutSummaryMessage by rememberSaveable { mutableStateOf("") }
-	var isCheckingOut by rememberSaveable { mutableStateOf(false) }
-
-	val handleCheckout: () -> Unit = {
-		isCheckingOut = true
-		val lines = mutableListOf<String>()
-		lines.add("Confirmation d'achat")
-		lines.add("====================")
-		cartState.forEach { item ->
-			lines.add("Produit: ${item.product.name}")
-			lines.add("  Qty: ${item.quantity} x ${"%,.0f".format(item.product.price)} FB = ${"%,.0f".format(item.product.price * item.quantity)} FB")
-		}
-		lines.add("--------------------")
-		lines.add("Total à payer: ${"%,.0f".format(grandTotal)} FB")
-		checkoutSummaryMessage = lines.joinToString("\n")
-		showCheckoutDialog = true
-		isCheckingOut = false
+	// Called by the checkout screen once the API confirms the order.
+	val onOrderPlaced: () -> Unit = {
+		CartStorage.clearCart(context)
+		cartState.clear()
+		navController.navigateToBottomBarRoute(NavDestinations.ORDERS)
 	}
 
 	Scaffold(
@@ -230,28 +221,11 @@ fun EcommerceApp(modifier: Modifier = Modifier) {
 			modifier = Modifier.padding(innerPadding),
 			cartItems = cartState,
 			grandTotal = grandTotal,
-			isCheckingOut = isCheckingOut,
-			onCheckoutClick = handleCheckout,
 			onIncreaseQuantity = handleIncreaseQuantity,
 			onDecreaseQuantity = handleDecreaseQuantity,
 			onRemoveItem = handleRemoveItem,
-			onProductAddedToCart = onProductAddedToCart
-		)
-	}
-
-	if (showCheckoutDialog) {
-		CheckoutSummaryDialog(
-			checkoutMessage = checkoutSummaryMessage,
-			onDismiss = { showCheckoutDialog = false },
-			onConfirm = {
-				CartStorage.clearCart(context)
-				cartState.clear()
-				showCheckoutDialog = false
-				navController.navigate(NavDestinations.HOME) {
-					popUpTo(NavDestinations.CART) { inclusive = true }
-					launchSingleTop = true
-				}
-			}
+			onProductAddedToCart = onProductAddedToCart,
+			onOrderPlaced = onOrderPlaced
 		)
 	}
 }
@@ -266,7 +240,7 @@ private fun AppTopBar(
 	val isTopLevel = currentRoute in setOf(
 		NavDestinations.HOME,
 		NavDestinations.COMPANIES,
-		NavDestinations.CART,
+		NavDestinations.ORDERS,
 		NavDestinations.PROFILE
 	)
 
@@ -301,6 +275,8 @@ private fun AppTopBar(
 				Text(
 					text = when (currentRoute) {
 						NavDestinations.CART -> "Votre panier"
+						NavDestinations.CHECKOUT -> "Finaliser la commande"
+						NavDestinations.ORDERS -> "Mes commandes"
 						NavDestinations.COMPANIES -> "Business"
 						NavDestinations.PROFILE -> "Profil"
 						NavDestinations.SEARCH -> "Recherche"
@@ -325,7 +301,10 @@ private fun AppTopBar(
 		},
 		actions = {
 			Row(verticalAlignment = Alignment.CenterVertically) {
-				if (currentRoute != NavDestinations.SEARCH && currentRoute != NavDestinations.CART) {
+				if (currentRoute != NavDestinations.SEARCH &&
+					currentRoute != NavDestinations.CART &&
+					currentRoute != NavDestinations.CHECKOUT
+				) {
 					IconButton(onClick = { navController.navigate(NavDestinations.SEARCH) }) {
 						Icon(
 							imageVector = Icons.Filled.Search,
@@ -334,7 +313,7 @@ private fun AppTopBar(
 						)
 					}
 				}
-				if (currentRoute != NavDestinations.CART) {
+				if (currentRoute != NavDestinations.CART && currentRoute != NavDestinations.CHECKOUT) {
 					CartBadge(
 						itemCount = cartItemCount,
 						onCartClick = { navController.navigate(NavDestinations.CART) }
@@ -357,13 +336,12 @@ fun AppNavigationHost(
 	navController: NavHostController,
 	modifier: Modifier,
 	grandTotal: Double,
-	isCheckingOut: Boolean,
 	cartItems: List<CartItem>,
-	onCheckoutClick: () -> Unit,
 	onIncreaseQuantity: (productId: Int) -> Unit,
 	onDecreaseQuantity: (productId: Int) -> Unit,
 	onRemoveItem: (productId: Int) -> Unit,
-	onProductAddedToCart: (product: Product) -> Unit
+	onProductAddedToCart: (product: Product) -> Unit,
+	onOrderPlaced: () -> Unit
 ) {
 	NavHost(
 		navController = navController,
@@ -384,9 +362,28 @@ fun AppNavigationHost(
 					onDecreaseQuantity = onDecreaseQuantity,
 					totalAmount = grandTotal,
 					onRemoveItem = onRemoveItem,
-					isCheckoutLoading = isCheckingOut,
-					onCheckoutClick = onCheckoutClick,
+					isCheckoutLoading = false,
+					onCheckoutClick = { navController.navigate(NavDestinations.CHECKOUT) },
 					onContinueShopping = {
+						navController.navigateToBottomBarRoute(NavDestinations.HOME)
+					}
+				)
+			}
+		}
+		composable(NavDestinations.CHECKOUT) {
+			PageStructure {
+				CheckoutScreen(
+					cartItems = cartItems,
+					grandTotal = grandTotal,
+					onBack = { navController.popBackStack() },
+					onOrderPlaced = onOrderPlaced
+				)
+			}
+		}
+		composable(NavDestinations.ORDERS) {
+			PageStructure {
+				OrdersScreen(
+					onBrowseProducts = {
 						navController.navigateToBottomBarRoute(NavDestinations.HOME)
 					}
 				)

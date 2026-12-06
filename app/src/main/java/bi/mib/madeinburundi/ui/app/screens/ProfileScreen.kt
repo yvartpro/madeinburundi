@@ -17,6 +17,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Email
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material3.Button
@@ -25,6 +27,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -47,10 +50,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import bi.mib.madeinburundi.R
 import bi.mib.madeinburundi.data.ProfileUpdateRequest
+import bi.mib.madeinburundi.data.AddressRequest
 import bi.mib.madeinburundi.ui.app.components.ProfileTextField
 import bi.mib.madeinburundi.ui.theme.MibShape
 import bi.mib.madeinburundi.ui.theme.MibSpace
 import bi.mib.madeinburundi.ui.viewmodel.AuthViewModel
+import bi.mib.madeinburundi.ui.viewmodel.AddressViewModel
 import coil.compose.AsyncImage
 import org.koin.androidx.compose.koinViewModel
 
@@ -335,6 +340,12 @@ fun ProfileScreen(
 			}
 		}
 
+		Spacer(Modifier.height(MibSpace.md))
+		ProfileAddresses(
+			recipientName = listOf(firstName, lastName).filter { it.isNotBlank() }.joinToString(" "),
+			phoneNumber = phoneNumber
+		)
+
 		Spacer(Modifier.height(MibSpace.lg))
 		OutlinedButton(
 			onClick = {
@@ -350,6 +361,136 @@ fun ProfileScreen(
 			Text("Se déconnecter", color = MaterialTheme.colorScheme.error)
 		}
 		Spacer(Modifier.height(MibSpace.lg))
+	}
+}
+
+@Composable
+private fun ProfileAddresses(recipientName: String, phoneNumber: String) {
+	val addressViewModel: AddressViewModel = koinViewModel()
+	val addressState by addressViewModel.addressesState.collectAsState()
+	var showForm by remember { mutableStateOf(false) }
+	var label by remember { mutableStateOf("") }
+	var province by remember { mutableStateOf("") }
+	var commune by remember { mutableStateOf("") }
+	var zone by remember { mutableStateOf("") }
+	var colline by remember { mutableStateOf("") }
+	var details by remember { mutableStateOf("") }
+
+	LaunchedEffect(Unit) { addressViewModel.loadAddresses() }
+
+	Row(
+		modifier = Modifier.fillMaxWidth(),
+		verticalAlignment = Alignment.CenterVertically
+	) {
+		Column(modifier = Modifier.weight(1f)) {
+			Text("Mes adresses", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+			Text("Enregistrez vos lieux de livraison", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+		}
+		OutlinedButton(onClick = { showForm = !showForm }, shape = MibShape.pill) {
+			Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+			Text(if (showForm) "Fermer" else "Ajouter")
+		}
+	}
+	Spacer(Modifier.height(MibSpace.sm))
+
+	addressState.error?.let { message ->
+		Text(message, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+	}
+	addressState.data.orEmpty().forEach { address ->
+		Surface(
+			modifier = Modifier.fillMaxWidth().padding(bottom = MibSpace.sm),
+			shape = MibShape.card,
+			color = MaterialTheme.colorScheme.surface,
+			border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+		) {
+			Row(modifier = Modifier.padding(MibSpace.md), verticalAlignment = Alignment.Top) {
+				Icon(Icons.Filled.LocationOn, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+				Spacer(Modifier.size(MibSpace.sm))
+				Column {
+					Text(address.label.ifBlank { "Adresse" }, fontWeight = FontWeight.Bold)
+					Text(
+						listOf(address.province, address.commune, address.zone, address.colline, address.details)
+							.filter { it.isNotBlank() }.joinToString(", "),
+						style = MaterialTheme.typography.bodySmall,
+						color = MaterialTheme.colorScheme.onSurfaceVariant
+					)
+				}
+			}
+		}
+	}
+	if (addressState.isLoading && addressState.data == null) {
+		CircularProgressIndicator(modifier = Modifier.size(22.dp), strokeWidth = 2.dp)
+	}
+	if (showForm) {
+		Surface(
+			modifier = Modifier.fillMaxWidth(),
+			shape = MibShape.cardLarge,
+			color = MaterialTheme.colorScheme.surface,
+			border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+		) {
+			Column(modifier = Modifier.padding(MibSpace.md)) {
+				Text("Nouvelle adresse", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+				Spacer(Modifier.height(MibSpace.sm))
+				OutlinedTextField(
+					value = label, onValueChange = { label = it },
+					modifier = Modifier.fillMaxWidth(), label = { Text("Nom, par ex. Maison") },
+					shape = MibShape.card, singleLine = true
+				)
+				Spacer(Modifier.height(MibSpace.xs))
+				OutlinedTextField(
+					value = province, onValueChange = { province = it }, modifier = Modifier.fillMaxWidth(),
+					label = { Text("Province") }, shape = MibShape.card, singleLine = true
+				)
+				Spacer(Modifier.height(MibSpace.xs))
+				OutlinedTextField(
+					value = commune, onValueChange = { commune = it }, modifier = Modifier.fillMaxWidth(),
+					label = { Text("Commune") }, shape = MibShape.card, singleLine = true
+				)
+				Spacer(Modifier.height(MibSpace.xs))
+				OutlinedTextField(
+					value = zone, onValueChange = { zone = it }, modifier = Modifier.fillMaxWidth(),
+					label = { Text("Quartier / zone") }, placeholder = { Text("Nyakabiga II") },
+					shape = MibShape.card, singleLine = true
+				)
+				Spacer(Modifier.height(MibSpace.xs))
+				OutlinedTextField(
+					value = colline, onValueChange = { colline = it }, modifier = Modifier.fillMaxWidth(),
+					label = { Text("Colline / avenue") }, placeholder = { Text("8e avenue") },
+					shape = MibShape.card, singleLine = true
+				)
+				Spacer(Modifier.height(MibSpace.xs))
+				OutlinedTextField(
+					value = details, onValueChange = { details = it }, modifier = Modifier.fillMaxWidth(),
+					label = { Text("Complément / numéro") }, placeholder = { Text("No 8") },
+					shape = MibShape.card, singleLine = true
+				)
+				Spacer(Modifier.height(MibSpace.sm))
+				Button(
+					onClick = {
+						addressViewModel.createAddress(
+							AddressRequest(
+								label = label.trim(), recipientName = recipientName,
+								phoneNumber = phoneNumber, province = province.trim(), commune = commune.trim(),
+								zone = zone.trim(), colline = colline.trim(), details = details.trim(),
+								isDefault = addressState.data.orEmpty().isEmpty()
+							)
+						) {
+							showForm = false
+							label = ""
+							province = ""
+							commune = ""
+							zone = ""
+							colline = ""
+							details = ""
+							addressViewModel.loadAddresses()
+						}
+					},
+					enabled = label.isNotBlank() && province.isNotBlank() && commune.isNotBlank() &&
+						zone.isNotBlank() && colline.isNotBlank() && details.isNotBlank() && !addressState.isLoading,
+					modifier = Modifier.fillMaxWidth().height(50.dp), shape = MibShape.pill
+				) { Text("Enregistrer l'adresse", fontWeight = FontWeight.Bold) }
+			}
+		}
 	}
 }
 
