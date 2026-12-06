@@ -37,8 +37,7 @@ class AuthViewModel(
 			stateFlow = _authState,
 			toastViewModel = toastViewModel,
 			position = "top",
-			block = { authRepo.googleLogin(idToken) },
-			onSuccess = { fetchProfile() }
+			block = { authRepo.googleLogin(idToken) }
 		)
 	}
 

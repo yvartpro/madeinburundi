@@ -37,13 +37,14 @@ fun provideHttpClient(prefs: AppPreferenceManager): HttpClient {
 		}
 	}
 
-	// Read the persisted token for every request so authenticated calls work
-	// immediately after a cold start, without waiting for a ViewModel to be created.
+	// The API uses Django REST Framework token authentication (Authorization: Token).
+	// Read the persisted token per request so it works immediately after login
+	// and after a cold start.
 	client.plugin(HttpSend).intercept { request ->
 		val token = prefs.accessTokenFlow.first()
 		if (!token.isNullOrBlank()) {
 			request.headers.remove(HttpHeaders.Authorization)
-			request.headers.append(HttpHeaders.Authorization, "Bearer $token")
+			request.headers.append(HttpHeaders.Authorization, "Token $token")
 		}
 		execute(request)
 	}
