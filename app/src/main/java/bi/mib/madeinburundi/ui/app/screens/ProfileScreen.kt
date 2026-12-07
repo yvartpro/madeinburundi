@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Email
@@ -40,8 +41,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -368,13 +371,21 @@ fun ProfileScreen(
 private fun ProfileAddresses(recipientName: String, phoneNumber: String) {
 	val addressViewModel: AddressViewModel = koinViewModel()
 	val addressState by addressViewModel.addressesState.collectAsState()
+	val createState by addressViewModel.createState.collectAsState()
 	var showForm by remember { mutableStateOf(false) }
 	var label by remember { mutableStateOf("") }
+	var addressRecipient by remember { mutableStateOf(recipientName) }
+	var addressPhone by remember { mutableStateOf(phoneNumber) }
 	var province by remember { mutableStateOf("") }
 	var commune by remember { mutableStateOf("") }
 	var zone by remember { mutableStateOf("") }
 	var colline by remember { mutableStateOf("") }
 	var details by remember { mutableStateOf("") }
+	val focusManager = LocalFocusManager.current
+	val nextKeyboardOptions = KeyboardOptions(imeAction = ImeAction.Next)
+	val nextKeyboardActions = androidx.compose.foundation.text.KeyboardActions(
+		onNext = { focusManager.moveFocus(FocusDirection.Down) }
+	)
 
 	LaunchedEffect(Unit) { addressViewModel.loadAddresses() }
 
@@ -394,6 +405,10 @@ private fun ProfileAddresses(recipientName: String, phoneNumber: String) {
 	Spacer(Modifier.height(MibSpace.sm))
 
 	addressState.error?.let { message ->
+		Text(message, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+	}
+	createState.error?.let { message ->
+		Spacer(Modifier.height(MibSpace.xs))
 		Text(message, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
 	}
 	addressState.data.orEmpty().forEach { address ->
@@ -434,43 +449,67 @@ private fun ProfileAddresses(recipientName: String, phoneNumber: String) {
 				OutlinedTextField(
 					value = label, onValueChange = { label = it },
 					modifier = Modifier.fillMaxWidth(), label = { Text("Nom, par ex. Maison") },
-					shape = MibShape.card, singleLine = true
+					shape = MibShape.card, singleLine = true,
+					keyboardOptions = nextKeyboardOptions, keyboardActions = nextKeyboardActions
+				)
+				Spacer(Modifier.height(MibSpace.xs))
+				OutlinedTextField(
+					value = addressRecipient, onValueChange = { addressRecipient = it },
+					modifier = Modifier.fillMaxWidth(), label = { Text("Nom du destinataire") },
+					shape = MibShape.card, singleLine = true,
+					keyboardOptions = nextKeyboardOptions, keyboardActions = nextKeyboardActions
+				)
+				Spacer(Modifier.height(MibSpace.xs))
+				OutlinedTextField(
+					value = addressPhone, onValueChange = { addressPhone = it },
+					modifier = Modifier.fillMaxWidth(), label = { Text("Téléphone de contact") },
+					shape = MibShape.card, singleLine = true,
+					keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone, imeAction = ImeAction.Next),
+					keyboardActions = nextKeyboardActions
 				)
 				Spacer(Modifier.height(MibSpace.xs))
 				OutlinedTextField(
 					value = province, onValueChange = { province = it }, modifier = Modifier.fillMaxWidth(),
-					label = { Text("Province") }, shape = MibShape.card, singleLine = true
+					label = { Text("Province") }, shape = MibShape.card, singleLine = true,
+					keyboardOptions = nextKeyboardOptions, keyboardActions = nextKeyboardActions
 				)
 				Spacer(Modifier.height(MibSpace.xs))
 				OutlinedTextField(
 					value = commune, onValueChange = { commune = it }, modifier = Modifier.fillMaxWidth(),
-					label = { Text("Commune") }, shape = MibShape.card, singleLine = true
+					label = { Text("Commune") }, shape = MibShape.card, singleLine = true,
+					keyboardOptions = nextKeyboardOptions, keyboardActions = nextKeyboardActions
 				)
 				Spacer(Modifier.height(MibSpace.xs))
 				OutlinedTextField(
 					value = zone, onValueChange = { zone = it }, modifier = Modifier.fillMaxWidth(),
 					label = { Text("Quartier / zone") }, placeholder = { Text("Nyakabiga II") },
-					shape = MibShape.card, singleLine = true
+					shape = MibShape.card, singleLine = true,
+					keyboardOptions = nextKeyboardOptions, keyboardActions = nextKeyboardActions
 				)
 				Spacer(Modifier.height(MibSpace.xs))
 				OutlinedTextField(
 					value = colline, onValueChange = { colline = it }, modifier = Modifier.fillMaxWidth(),
 					label = { Text("Colline / avenue") }, placeholder = { Text("8e avenue") },
-					shape = MibShape.card, singleLine = true
+					shape = MibShape.card, singleLine = true,
+					keyboardOptions = nextKeyboardOptions, keyboardActions = nextKeyboardActions
 				)
 				Spacer(Modifier.height(MibSpace.xs))
 				OutlinedTextField(
 					value = details, onValueChange = { details = it }, modifier = Modifier.fillMaxWidth(),
 					label = { Text("Complément / numéro") }, placeholder = { Text("No 8") },
-					shape = MibShape.card, singleLine = true
+					shape = MibShape.card, singleLine = true,
+					keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+					keyboardActions = androidx.compose.foundation.text.KeyboardActions(
+						onDone = { focusManager.clearFocus() }
+					)
 				)
 				Spacer(Modifier.height(MibSpace.sm))
 				Button(
 					onClick = {
 						addressViewModel.createAddress(
 							AddressRequest(
-								label = label.trim(), recipientName = recipientName,
-								phoneNumber = phoneNumber, province = province.trim(), commune = commune.trim(),
+								label = label.trim(), recipientName = addressRecipient.trim(),
+								phoneNumber = addressPhone.trim(), province = province.trim(), commune = commune.trim(),
 								zone = zone.trim(), colline = colline.trim(), details = details.trim(),
 								isDefault = addressState.data.orEmpty().isEmpty()
 							)
@@ -482,13 +521,20 @@ private fun ProfileAddresses(recipientName: String, phoneNumber: String) {
 							zone = ""
 							colline = ""
 							details = ""
-							addressViewModel.loadAddresses()
 						}
 					},
-					enabled = label.isNotBlank() && province.isNotBlank() && commune.isNotBlank() &&
-						zone.isNotBlank() && colline.isNotBlank() && details.isNotBlank() && !addressState.isLoading,
+					enabled = label.isNotBlank() && addressRecipient.isNotBlank() && addressPhone.isNotBlank() &&
+						province.isNotBlank() && commune.isNotBlank() &&
+						zone.isNotBlank() && colline.isNotBlank() && details.isNotBlank() &&
+						!addressState.isLoading && !createState.isLoading,
 					modifier = Modifier.fillMaxWidth().height(50.dp), shape = MibShape.pill
-				) { Text("Enregistrer l'adresse", fontWeight = FontWeight.Bold) }
+				) {
+					if (createState.isLoading) {
+						CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
+					} else {
+						Text("Enregistrer l'adresse", fontWeight = FontWeight.Bold)
+					}
+				}
 			}
 		}
 	}

@@ -2,12 +2,14 @@ package bi.mib.madeinburundi.data.remote
 
 import bi.mib.madeinburundi.data.*
 import bi.mib.madeinburundi.data.local.AppPreferenceManager
+import bi.mib.madeinburundi.utils.Logger
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.*
 import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
+import io.ktor.http.HttpHeaders
 import io.ktor.http.contentType
 import io.ktor.http.isSuccess
 import kotlinx.serialization.json.Json
@@ -21,9 +23,23 @@ import kotlinx.serialization.json.decodeFromJsonElement
 class KtorClient(private val client: HttpClient, private val baseUrl: String) {
 	private val json = Json { ignoreUnknownKeys = true; isLenient = true }
 
-	private suspend inline fun <reified T> handleResponse(response: HttpResponse): ApiResponse<T> {
+	private suspend inline fun <reified T> handleResponse(
+		response: HttpResponse,
+		debugLogTag: String? = null
+	): ApiResponse<T> {
 		val text = response.bodyAsText()
 		val element = runCatching { json.parseToJsonElement(text) }.getOrNull()
+		if (debugLogTag != null) {
+			val safeResponse = element?.redactSensitiveFields()?.toString()
+				?: summarizeNonJsonResponse(text)
+			val truncatedResponse = safeResponse.take(3500) +
+				if (safeResponse.length > 3500) "…[truncated]" else ""
+			Logger.d(
+				debugLogTag,
+				"HTTP ${response.status.value} content-type=${response.headers[HttpHeaders.ContentType]} " +
+					"response=$truncatedResponse"
+			)
+		}
 
 		if (element == null) {
 			return ApiResponse(success = false, message = "Réponse vide ou invalide du serveur.")
@@ -57,6 +73,64 @@ class KtorClient(private val client: HttpClient, private val baseUrl: String) {
 		is JsonPrimitive -> contentOrNull
 		is JsonArray -> firstOrNull()?.errorMessageText()
 		is JsonObject -> values.firstNotNullOfOrNull { it.errorMessageText() }
+	}
+
+	private fun JsonElement.redactSensitiveFields(fieldName: String? = null): JsonElement {
+		if (fieldName?.lowercase()?.let { it in SENSITIVE_LOG_FIELDS } == true) {
+			return JsonPrimitive("[redacted]")
+		}
+		return when (this) {
+			is JsonObject -> JsonObject(entries.associate { (key, value) ->
+				key to value.redactSensitiveFields(key)
+			})
+			is JsonArray -> JsonArray(map { it.redactSensitiveFields() })
+			else -> this
+		}
+	}
+
+	private fun summarizeNonJsonResponse(body: String): String {
+		if (body.contains("<html", ignoreCase = true) || body.contains("<!doctype", ignoreCase = true)) {
+			fun htmlField(name: String): String? {
+				val pattern = Regex(
+					"""<th[^>]*>\s*$name:\s*</th>\s*<td[^>]*>(.*?)</td>""",
+					setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL)
+				)
+				return pattern.find(body)?.groupValues?.getOrNull(1)?.let(::plainHtmlText)
+			}
+
+			val title = Regex("""<title[^>]*>(.*?)</title>""", setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL))
+				.find(body)?.groupValues?.getOrNull(1)?.let(::plainHtmlText)
+			val diagnostic = listOfNotNull(
+				title?.takeIf { it.isNotBlank() }?.let { "title=$it" },
+				htmlField("Exception Type")?.let { "exception_type=$it" },
+				htmlField("Exception Value")?.let { "exception_value=$it" }
+			).joinToString(" | ")
+			return "<HTML error, ${body.length} characters>${if (diagnostic.isBlank()) "" else " $diagnostic"}"
+		}
+
+		val excerpt = plainHtmlText(body).take(500)
+		return "<non-JSON response, ${body.length} characters>${if (excerpt.isBlank()) "" else " excerpt=$excerpt"}"
+	}
+
+	private fun plainHtmlText(value: String): String = Regex("<[^>]+>")
+		.replace(value, " ")
+		.replace("&nbsp;", " ")
+		.replace("&quot;", "\"")
+		.replace("&#x27;", "'")
+		.replace("&#39;", "'")
+		.replace("&lt;", "<")
+		.replace("&gt;", ">")
+		.replace("&amp;", "&")
+		.replace(Regex("\\s+"), " ")
+		.trim()
+
+	private companion object {
+		val SENSITIVE_LOG_FIELDS = setOf(
+			"token", "access", "refresh", "authorization", "email", "phone", "phone_number",
+			"recipient_name", "first_name", "last_name", "profile_picture", "customer_notes",
+			"address", "delivery_address", "user", "client", "province", "commune", "zone",
+			"colline", "details"
+		)
 	}
 
 	// Auth
@@ -151,11 +225,16 @@ class KtorClient(private val client: HttpClient, private val baseUrl: String) {
 	}
 
 	suspend fun createOrder(request: CreateOrderRequest): ApiResponse<Order> {
+		Logger.d(
+			"order.create",
+			"POST /orders/ address_id=${request.addressId} " +
+				"items=${request.items.joinToString { "${it.productId}x${it.quantity}" }}"
+		)
 		val resp = client.post("$baseUrl/orders/") {
 			contentType(ContentType.Application.Json)
 			setBody(request)
 		}
-		return handleResponse(resp)
+		return handleResponse(resp, debugLogTag = "order.create")
 	}
 
 	suspend fun getOrder(id: Int): ApiResponse<Order> {

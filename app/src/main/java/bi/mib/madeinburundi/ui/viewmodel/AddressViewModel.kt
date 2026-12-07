@@ -25,8 +25,14 @@ class AddressViewModel(
 	}
 
 	fun createAddress(request: AddressRequest, onSuccess: (Address?) -> Unit = {}) {
-		launchWithState(_createState, toastViewModel = toastViewModel, onSuccess = onSuccess, block = {
-			addressRepo.createAddress(request)
-		})
+		launchWithState(
+			stateFlow = _createState,
+			toastViewModel = toastViewModel,
+			onSuccess = { createdAddress ->
+				loadAddresses()
+				onSuccess(createdAddress)
+			},
+			block = { addressRepo.createAddress(request) }
+		)
 	}
 }
