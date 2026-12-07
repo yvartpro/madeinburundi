@@ -2,6 +2,7 @@ package bi.mib.madeinburundi.ui.app.screens
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -30,6 +31,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -52,6 +56,7 @@ fun OrdersScreen(
 ) {
 	val viewModel: OrderViewModel = koinViewModel()
 	val state by viewModel.ordersState.collectAsState()
+	var selectedFilter by remember { mutableStateOf(OrderFilter.ON_THE_WAY) }
 
 	LaunchedEffect(Unit) { viewModel.loadOrders() }
 
@@ -66,19 +71,13 @@ fun OrdersScreen(
 				.padding(horizontal = MibSpace.lg, vertical = MibSpace.md),
 			verticalAlignment = Alignment.CenterVertically
 		) {
-			Column(modifier = Modifier.weight(1f)) {
-				Text(
-					text = "Vos commandes",
-					style = MaterialTheme.typography.titleLarge,
-					fontWeight = FontWeight.ExtraBold,
-					color = MaterialTheme.colorScheme.onBackground
-				)
-				Text(
-					text = "Suivez vos achats en un coup d'œil",
-					style = MaterialTheme.typography.bodyMedium,
-					color = MaterialTheme.colorScheme.onSurfaceVariant
-				)
-			}
+			Text(
+				text = "My Orders",
+				modifier = Modifier.weight(1f),
+				style = MaterialTheme.typography.titleLarge,
+				fontWeight = FontWeight.Bold,
+				color = MaterialTheme.colorScheme.onBackground
+			)
 			OutlinedButton(
 				onClick = { viewModel.loadOrders() },
 				shape = MibShape.button,
@@ -92,6 +91,36 @@ fun OrdersScreen(
 				Spacer(Modifier.size(MibSpace.xs))
 				Text("Actualiser")
 			}
+		}
+		Column(Modifier.padding(horizontal = MibSpace.lg)) {
+			Text("Filtered by", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+			Spacer(Modifier.height(MibSpace.xs))
+			Row(
+				modifier = Modifier.fillMaxWidth(),
+				horizontalArrangement = Arrangement.spacedBy(MibSpace.xs)
+			) {
+				OrderFilter.values().forEach { filter ->
+					val selected = filter == selectedFilter
+					Surface(
+						modifier = Modifier.weight(1f).clickable { selectedFilter = filter },
+						shape = MibShape.button,
+						color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface,
+						border = if (selected) null else BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+					) {
+						Text(
+							filter.label,
+							modifier = Modifier.padding(horizontal = 6.dp, vertical = 10.dp),
+							style = MaterialTheme.typography.labelMedium,
+							fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+							color = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
+							textAlign = TextAlign.Center,
+							maxLines = 1
+						)
+					}
+				}
+			}
+			Spacer(Modifier.height(MibSpace.sm))
+			HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 		}
 
 		when {
@@ -201,7 +230,23 @@ fun OrdersScreen(
 				),
 				verticalArrangement = Arrangement.spacedBy(MibSpace.md)
 			) {
-				items(state.data.orEmpty(), key = { it.id }) { order ->
+				val visibleOrders = state.data.orEmpty().filter { order ->
+					when (selectedFilter) {
+						OrderFilter.ON_THE_WAY -> !order.isDelivered() && !order.isCancelled()
+						OrderFilter.DELIVERED -> order.isDelivered()
+						OrderFilter.CANCELLED -> order.isCancelled()
+					}
+				}
+				if (visibleOrders.isEmpty()) {
+					item {
+						Text(
+							"No orders in this category yet.",
+							modifier = Modifier.fillMaxWidth().padding(vertical = MibSpace.lg),
+							textAlign = TextAlign.Center,
+							color = MaterialTheme.colorScheme.onSurfaceVariant
+						)
+					}
+				} else items(visibleOrders, key = { it.id }) { order ->
 					OrderCard(order = order)
 				}
 			}
@@ -211,100 +256,76 @@ fun OrdersScreen(
 
 @Composable
 private fun OrderCard(order: Order) {
+	var expanded by remember(order.id) { mutableStateOf(false) }
 	Surface(
 		modifier = Modifier.fillMaxWidth(),
-		shape = MibShape.cardLarge,
+		shape = MibShape.card,
 		color = MaterialTheme.colorScheme.surface,
 		border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
 	) {
-		Column(modifier = Modifier.padding(MibSpace.md)) {
+		Column(modifier = Modifier.padding(MibSpace.sm)) {
 			Row(verticalAlignment = Alignment.CenterVertically) {
+				Surface(
+					modifier = Modifier.size(82.dp),
+					shape = MibShape.image,
+					color = MaterialTheme.colorScheme.primaryContainer,
+					contentColor = MaterialTheme.colorScheme.primary
+				) {
+					Box(contentAlignment = Alignment.Center) {
+						Icon(painter = painterResource(R.drawable.shopping_cart), contentDescription = null, modifier = Modifier.size(34.dp))
+					}
+				}
+				Spacer(Modifier.size(MibSpace.sm))
 				Column(modifier = Modifier.weight(1f)) {
 					Text(
-						text = if (order.orderNumber.isNotBlank()) "Commande #${order.orderNumber}"
-						else "Commande #${order.id}",
-						style = MaterialTheme.typography.titleMedium,
-						fontWeight = FontWeight.ExtraBold,
-						color = MaterialTheme.colorScheme.onSurface
-					)
-					if (order.createdAt.isNotBlank()) {
-						Text(
-							text = formatDate(order.createdAt),
-							style = MaterialTheme.typography.labelSmall,
-							color = MaterialTheme.colorScheme.onSurfaceVariant
-						)
-					}
-				}
-				OrderStatusChip(status = order.status)
-			}
-
-			if (order.items.isNotEmpty()) {
-				Spacer(Modifier.height(MibSpace.md))
-				order.items.forEach { item ->
-					Row(
-						modifier = Modifier.fillMaxWidth().padding(vertical = MibSpace.xs),
-						verticalAlignment = Alignment.CenterVertically
-					) {
-						Column(modifier = Modifier.weight(1f)) {
-							Text(
-								text = item.productName.ifBlank { "Produit #${item.product}" },
-								style = MaterialTheme.typography.bodyMedium,
-								fontWeight = FontWeight.Bold,
-								color = MaterialTheme.colorScheme.onSurface
-							)
-							if (item.manufacturerName.isNotBlank()) {
-								Text(
-									text = item.manufacturerName,
-									style = MaterialTheme.typography.labelSmall,
-									color = MaterialTheme.colorScheme.onSurfaceVariant
-								)
-							}
-						}
-						Text(
-							text = "${item.quantity} × ${formatAmount(item.unitPrice)}",
-							style = MaterialTheme.typography.labelSmall,
-							color = MaterialTheme.colorScheme.onSurfaceVariant
-						)
-						Spacer(Modifier.size(MibSpace.sm))
-						Text(
-							text = "${formatAmount(item.totalPrice)} FB",
-							style = MaterialTheme.typography.bodyMedium,
-							fontWeight = FontWeight.Bold,
-							color = MaterialTheme.colorScheme.onSurface
-						)
-					}
-				}
-			}
-
-			Spacer(Modifier.height(MibSpace.sm))
-			HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-			Spacer(Modifier.height(MibSpace.sm))
-			Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-				Column(modifier = Modifier.weight(1f)) {
-					Text(
-						text = "Total",
-						style = MaterialTheme.typography.titleMedium,
-						fontWeight = FontWeight.Bold,
-						color = MaterialTheme.colorScheme.onSurface
-					)
-					if (order.paymentStatus.isNotBlank()) {
-						Text(
-							text = "Paiement : ${order.paymentStatus.replace('_', ' ')}",
-							style = MaterialTheme.typography.labelSmall,
-							color = MaterialTheme.colorScheme.onSurfaceVariant
-						)
-					}
-				}
-				Text(
-					text = "${formatAmount(order.totalAmount)} FB",
-					style = MaterialTheme.typography.titleLarge,
-					fontWeight = FontWeight.ExtraBold,
+						"Delivered by ${formatDate(order.createdAt)}",
+					style = MaterialTheme.typography.labelMedium,
+					fontWeight = FontWeight.Bold,
 					color = MaterialTheme.colorScheme.primary
-				)
+					)
+					Text("Order ID - ${order.orderNumber.ifBlank { order.id.toString() }}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+					Text(
+						order.items.firstOrNull()?.productName?.ifBlank { "Product" } ?: "Order items",
+						style = MaterialTheme.typography.bodySmall,
+						color = MaterialTheme.colorScheme.onSurface,
+						maxLines = 2
+					)
+					Spacer(Modifier.height(MibSpace.xs))
+					Text(
+						"${order.status.replace('_', ' ')} · ${formatDate(order.createdAt)}",
+						style = MaterialTheme.typography.labelSmall,
+						color = MaterialTheme.colorScheme.onSurfaceVariant
+					)
+				}
+				Button(
+					onClick = { expanded = !expanded },
+					shape = MibShape.button,
+					contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp)
+				) { Text(if (expanded) "Hide" else "View details", style = MaterialTheme.typography.labelSmall) }
+			}
+			if (expanded) {
+				Spacer(Modifier.height(MibSpace.sm))
+				HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+				Spacer(Modifier.height(MibSpace.sm))
+				order.items.forEach { item ->
+					Row(Modifier.fillMaxWidth().padding(vertical = MibSpace.xs), verticalAlignment = Alignment.CenterVertically) {
+						Text("${item.quantity} × ${item.productName.ifBlank { "Product #${item.product}" }}", modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodySmall)
+						Text("${formatAmount(item.totalPrice)} FB", style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Bold)
+					}
+				}
+				HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+				Row(Modifier.fillMaxWidth().padding(top = MibSpace.sm), verticalAlignment = Alignment.CenterVertically) {
+					Text("Total", modifier = Modifier.weight(1f), fontWeight = FontWeight.Bold)
+					Text("${formatAmount(order.totalAmount)} FB", fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.primary)
+				}
 			}
 		}
 	}
 }
+
+private enum class OrderFilter(val label: String) { ON_THE_WAY("On The Way"), DELIVERED("Delivered"), CANCELLED("Cancelled") }
+private fun Order.isDelivered() = status.contains("deliver", true) || status.contains("complete", true) || status.contains("success", true)
+private fun Order.isCancelled() = status.contains("cancel", true) || status.contains("reject", true)
 
 @Composable
 private fun OrderStatusChip(status: String) {

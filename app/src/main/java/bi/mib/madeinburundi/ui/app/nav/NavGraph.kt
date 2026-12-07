@@ -40,6 +40,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -143,7 +144,11 @@ fun EcommerceApp(modifier: Modifier = Modifier) {
 	val context = LocalContext.current
 
 	val cartState: SnapshotStateList<CartItem> = remember {
-		mutableStateListOf<CartItem>().also { it.addAll(CartStorage.loadCart(context)) }
+		mutableStateListOf<CartItem>().also { items ->
+			items.addAll(CartStorage.loadCart(context).map { item ->
+				item.copy(quantity = item.quantity.coerceAtLeast(item.product.minimumOrderQuantity.coerceAtLeast(1)))
+			})
+		}
 	}
 
 	fun persistCart() {
@@ -155,16 +160,34 @@ fun EcommerceApp(modifier: Modifier = Modifier) {
 		if (index >= 0) {
 			cartState[index] = cartState[index].copy(quantity = cartState[index].quantity + 1)
 		} else {
+			val minimum = product.minimumOrderQuantity.coerceAtLeast(1)
 			cartState.add(
 				CartItem(
 					id = "${product.id}_${System.currentTimeMillis()}",
 					product = product,
-					quantity = 1
+					quantity = minimum
 				)
 			)
 		}
 		persistCart()
 		Toast.makeText(context, "Ajouté au panier", Toast.LENGTH_SHORT).show()
+	}
+
+	val onBuyNow: (Product) -> Unit = { product ->
+		val index = cartState.indexOfFirst { it.product.id == product.id }
+		val minimum = product.minimumOrderQuantity.coerceAtLeast(1)
+		if (index >= 0) {
+			val item = cartState[index]
+			if (item.quantity < minimum) cartState[index] = item.copy(quantity = minimum)
+		} else {
+			cartState.add(CartItem(
+				id = "${product.id}_${System.currentTimeMillis()}",
+				product = product,
+				quantity = minimum
+			))
+		}
+		persistCart()
+		navController.navigate(NavDestinations.CHECKOUT)
 	}
 
 	val handleIncreaseQuantity: (Int) -> Unit = { productId ->
@@ -179,10 +202,9 @@ fun EcommerceApp(modifier: Modifier = Modifier) {
 		val index = cartState.indexOfFirst { it.product.id == productId }
 		if (index >= 0) {
 			val item = cartState[index]
-			if (item.quantity > 1) {
+			val minimum = item.product.minimumOrderQuantity.coerceAtLeast(1)
+			if (item.quantity > minimum) {
 				cartState[index] = item.copy(quantity = item.quantity - 1)
-			} else {
-				cartState.removeAt(index)
 			}
 			persistCart()
 		}
@@ -225,6 +247,7 @@ fun EcommerceApp(modifier: Modifier = Modifier) {
 			onDecreaseQuantity = handleDecreaseQuantity,
 			onRemoveItem = handleRemoveItem,
 			onProductAddedToCart = onProductAddedToCart,
+			onBuyNow = onBuyNow,
 			onOrderPlaced = onOrderPlaced
 		)
 	}
@@ -341,6 +364,7 @@ fun AppNavigationHost(
 	onDecreaseQuantity: (productId: Int) -> Unit,
 	onRemoveItem: (productId: Int) -> Unit,
 	onProductAddedToCart: (product: Product) -> Unit,
+	onBuyNow: (product: Product) -> Unit,
 	onOrderPlaced: () -> Unit
 ) {
 	NavHost(
@@ -349,7 +373,11 @@ fun AppNavigationHost(
 		modifier = modifier
 	) {
 		composable(NavDestinations.HOME) {
-			HomeScreen(onAddToCart = onProductAddedToCart, navController = navController)
+			HomeScreen(
+				onAddToCart = onProductAddedToCart,
+				onBuyNow = onBuyNow,
+				navController = navController
+			)
 		}
 		composable(NavDestinations.COMPANIES) {
 			CompanyScreen(onCompanySelected = { })
@@ -418,7 +446,8 @@ fun AppNavigationHost(
 		composable(NavDestinations.PRODUCT) { entry ->
 			ProductDetailScreen(
 				slug = entry.arguments?.getString("slug").orEmpty(),
-				onAddToCart = onProductAddedToCart
+				onAddToCart = onProductAddedToCart,
+				onBuyNow = onBuyNow
 			)
 		}
 	}
@@ -634,7 +663,8 @@ private fun ErrorCard(message: String, onRetry: () -> Unit) {
 @Composable
 fun ProductDetailScreen(
 	slug: String,
-	onAddToCart: (Product) -> Unit
+	onAddToCart: (Product) -> Unit,
+	onBuyNow: (Product) -> Unit
 ) {
 	val viewModel: ProductViewModel = koinViewModel()
 	val state by viewModel.productDetailState.collectAsState()
@@ -755,18 +785,22 @@ fun ProductDetailScreen(
 						}
 					}
 					Spacer(Modifier.height(MibSpace.lg))
-					Button(
-						onClick = { onAddToCart(product) },
-						modifier = Modifier
-							.fillMaxWidth()
-							.height(56.dp),
-						shape = MibShape.button
+					Row(
+						modifier = Modifier.fillMaxWidth(),
+						horizontalArrangement = Arrangement.spacedBy(MibSpace.sm)
 					) {
-						Text(
-							"Ajouter au panier",
-							style = MaterialTheme.typography.titleMedium,
-							fontWeight = FontWeight.Bold
-						)
+						OutlinedButton(
+							onClick = { onAddToCart(product) },
+							modifier = Modifier.weight(1f).height(52.dp),
+							shape = MibShape.button
+						) { Text("Add to cart · min ${product.minimumOrderQuantity.coerceAtLeast(1)}", maxLines = 1) }
+						Button(
+							onClick = { onBuyNow(product) },
+							modifier = Modifier.weight(1f).height(52.dp),
+							shape = MibShape.button
+						) {
+							Text("Buy now", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+						}
 					}
 					Spacer(Modifier.height(MibSpace.lg))
 				}

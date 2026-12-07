@@ -267,6 +267,11 @@ fun CartListItem(
 						fontWeight = FontWeight.Bold,
 						color = MaterialTheme.colorScheme.primary
 					)
+					Text(
+						text = "Minimum : ${cartItem.product.minimumOrderQuantity.coerceAtLeast(1)}",
+						style = MaterialTheme.typography.labelSmall,
+						color = MaterialTheme.colorScheme.onSurfaceVariant
+					)
 				}
 				IconButton(onClick = onRemoveItem) {
 					Icon(
@@ -292,7 +297,8 @@ fun CartListItem(
 					SmallIconButton(
 						onClick = onDecreaseQuantity,
 						iconRes = R.drawable.remove,
-						contentDescription = "Diminuer"
+						contentDescription = "Diminuer",
+						enabled = cartItem.quantity > cartItem.product.minimumOrderQuantity.coerceAtLeast(1)
 					)
 					Text(
 						text = cartItem.quantity.toString(),
@@ -326,14 +332,19 @@ fun SmallIconButton(
 	@DrawableRes iconRes: Int? = null,
 	iconVector: ImageVector? = null,
 	contentDescription: String,
-	tint: Color = MaterialTheme.colorScheme.primary
+	tint: Color = MaterialTheme.colorScheme.primary,
+	enabled: Boolean = true
 ) {
 	OutlinedIconButton(
 		onClick = onClick,
+		enabled = enabled,
 		modifier = modifier.size(26.dp),
-			shape = MibShape.button,
+		shape = MibShape.button,
 		border = BorderStroke(1.dp, tint.copy(alpha = 0.35f)),
-		colors = IconButtonDefaults.outlinedIconButtonColors(contentColor = tint)
+		colors = IconButtonDefaults.outlinedIconButtonColors(
+			contentColor = tint,
+			disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)
+		)
 	) {
 		if (iconRes != null) {
 			Icon(

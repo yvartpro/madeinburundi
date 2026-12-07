@@ -14,10 +14,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FilledIconButton
+import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -39,6 +39,7 @@ import coil.compose.AsyncImage
 fun ProductGridRow(
 	products: List<Product>,
 	onAddToCart: (Product) -> Unit,
+	onBuyNow: (Product) -> Unit,
 	navController: NavHostController
 ) {
 	Row(
@@ -54,7 +55,8 @@ fun ProductGridRow(
 				product = product,
 				modifier = Modifier.weight(1f),
 				onProductClick = { navController.navigate("product/${it.slug}") },
-				onAddToCart = onAddToCart
+				onAddToCart = onAddToCart,
+				onBuyNow = onBuyNow
 			)
 		}
 		if (products.size == 1) {
@@ -68,7 +70,8 @@ fun ProductCard(
 	product: Product,
 	modifier: Modifier = Modifier,
 	onProductClick: (Product) -> Unit,
-	onAddToCart: (Product) -> Unit
+	onAddToCart: (Product) -> Unit,
+	onBuyNow: (Product) -> Unit
 ) {
 	Card(
 		modifier = modifier.clickable { onProductClick(product) },
@@ -108,7 +111,7 @@ fun ProductCard(
 					overflow = TextOverflow.Ellipsis
 				)
 			}
-			Spacer(Modifier.height(MibSpace.sm))
+			Spacer(Modifier.height(MibSpace.xs))
 			Row(
 				modifier = Modifier.fillMaxWidth(),
 				verticalAlignment = Alignment.CenterVertically,
@@ -120,20 +123,32 @@ fun ProductCard(
 					fontWeight = FontWeight.ExtraBold,
 					color = MaterialTheme.colorScheme.primary
 				)
-				FilledIconButton(
+				Text(
+					text = "Min. ${product.minimumOrderQuantity.coerceAtLeast(1)}",
+					style = MaterialTheme.typography.labelSmall,
+					color = MaterialTheme.colorScheme.onSurfaceVariant
+				)
+			}
+			Spacer(Modifier.height(MibSpace.sm))
+			Row(
+				modifier = Modifier.fillMaxWidth(),
+				horizontalArrangement = Arrangement.spacedBy(6.dp)
+			) {
+				OutlinedButton(
 					onClick = { onAddToCart(product) },
-					shape = MibShape.button,
-					modifier = Modifier.size(34.dp),
-					colors = IconButtonDefaults.filledIconButtonColors(
-						containerColor = MaterialTheme.colorScheme.primary,
-						contentColor = MaterialTheme.colorScheme.onPrimary
-					)
+					modifier = Modifier.weight(1f).height(38.dp),
+					contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 4.dp),
+					shape = MibShape.button
 				) {
-					Icon(
-						painter = painterResource(id = R.drawable.add_to_cart),
-						contentDescription = "Ajouter ${product.name} au panier",
-						modifier = Modifier.size(17.dp)
-					)
+					Text("Add to cart", style = MaterialTheme.typography.labelSmall, maxLines = 1)
+				}
+				Button(
+					onClick = { onBuyNow(product) },
+					modifier = Modifier.weight(1f).height(38.dp),
+					contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 4.dp),
+					shape = MibShape.button
+				) {
+					Text("Buy now", style = MaterialTheme.typography.labelSmall, maxLines = 1)
 				}
 			}
 		}

@@ -51,6 +51,7 @@ import org.koin.androidx.compose.koinViewModel
 @Composable
 fun HomeScreen(
 	onAddToCart: (product: Product) -> Unit,
+	onBuyNow: (product: Product) -> Unit,
 	navController: NavHostController
 ) {
 	val productViewModel: ProductViewModel = koinViewModel()
@@ -152,6 +153,7 @@ fun HomeScreen(
 				ProductGridRow(
 					products = row,
 					onAddToCart = onAddToCart,
+					onBuyNow = onBuyNow,
 					navController = navController
 				)
 			}
