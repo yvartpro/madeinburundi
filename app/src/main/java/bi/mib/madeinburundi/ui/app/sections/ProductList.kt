@@ -37,35 +37,29 @@ import bi.mib.madeinburundi.ui.theme.MibSpace
 import coil.compose.AsyncImage
 
 @Composable
-fun ProductList(
+fun ProductGridRow(
 	products: List<Product>,
 	onAddToCart: (Product) -> Unit,
 	navController: NavHostController
 ) {
-	Column(
+	Row(
 		modifier = Modifier
 			.fillMaxWidth()
-			.padding(horizontal = MibSpace.lg),
-		verticalArrangement = Arrangement.spacedBy(MibSpace.md)
+			.padding(horizontal = MibSpace.lg)
+			.padding(bottom = MibSpace.md),
+		horizontalArrangement = Arrangement.spacedBy(MibSpace.md),
+		verticalAlignment = Alignment.Top
 	) {
-		products.chunked(2).forEach { rowItems ->
-			Row(
-				modifier = Modifier.fillMaxWidth(),
-				horizontalArrangement = Arrangement.spacedBy(MibSpace.md),
-				verticalAlignment = Alignment.Top
-			) {
-				rowItems.forEach { product ->
-					ProductCard(
-						product = product,
-						modifier = Modifier.weight(1f),
-						onProductClick = { navController.navigate("product/${it.slug}") },
-						onAddToCart = onAddToCart
-					)
-				}
-				if (rowItems.size == 1) {
-					Spacer(modifier = Modifier.weight(1f))
-				}
-			}
+		products.forEach { product ->
+			ProductCard(
+				product = product,
+				modifier = Modifier.weight(1f),
+				onProductClick = { navController.navigate("product/${it.slug}") },
+				onAddToCart = onAddToCart
+			)
+		}
+		if (products.size == 1) {
+			Spacer(modifier = Modifier.weight(1f))
 		}
 	}
 }

@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Icon
@@ -38,7 +39,7 @@ import bi.mib.madeinburundi.ui.app.components.ProductListSkeleton
 import bi.mib.madeinburundi.ui.app.nav.NavDestinations
 import bi.mib.madeinburundi.ui.app.sections.CategoryRow
 import bi.mib.madeinburundi.ui.app.sections.ProductImageRow
-import bi.mib.madeinburundi.ui.app.sections.ProductList
+import bi.mib.madeinburundi.ui.app.sections.ProductGridRow
 import bi.mib.madeinburundi.ui.app.sections.ProductSection
 import bi.mib.madeinburundi.ui.app.sections.Recommended
 import bi.mib.madeinburundi.ui.theme.MibShape
@@ -67,8 +68,10 @@ fun HomeScreen(
 	}
 
 	val allProducts = productsState.data.orEmpty()
-	val products = selectedCategoryId?.let { id -> allProducts.filter { it.categoryId == id } }
-		?: allProducts
+	val products = remember(selectedCategoryId, allProducts) {
+		selectedCategoryId?.let { id -> allProducts.filter { it.categoryId == id } } ?: allProducts
+	}
+	val productRows = remember(products) { products.chunked(2) }
 	val errorMessage = productsState.error ?: categoriesState.error
 
 	LazyColumn(
@@ -133,13 +136,24 @@ fun HomeScreen(
 			) {
 				if (productsState.isLoading && allProducts.isEmpty()) {
 					ProductListSkeleton()
-				} else {
-					ProductList(
-						products = products,
-						onAddToCart = onAddToCart,
-						navController = navController
+				} else if (products.isEmpty()) {
+					Text(
+						text = "Aucun produit disponible pour le moment.",
+						modifier = Modifier.padding(horizontal = MibSpace.lg),
+						style = MaterialTheme.typography.bodyMedium,
+						color = MaterialTheme.colorScheme.onSurfaceVariant
 					)
 				}
+			}
+		}
+
+		if (!productsState.isLoading || allProducts.isNotEmpty()) {
+			items(items = productRows, key = { row -> row.first().id }) { row ->
+				ProductGridRow(
+					products = row,
+					onAddToCart = onAddToCart,
+					navController = navController
+				)
 			}
 		}
 
