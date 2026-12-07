@@ -18,9 +18,10 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -50,6 +51,7 @@ import org.koin.androidx.compose.koinViewModel
 
 /** Displays the orders returned by the API as individual, easy to scan cards. */
 @Composable
+@OptIn(ExperimentalMaterial3Api::class)
 fun OrdersScreen(
 	onBrowseProducts: () -> Unit,
 	modifier: Modifier = Modifier
@@ -78,19 +80,6 @@ fun OrdersScreen(
 				fontWeight = FontWeight.Bold,
 				color = MaterialTheme.colorScheme.onBackground
 			)
-			OutlinedButton(
-				onClick = { viewModel.loadOrders() },
-				shape = MibShape.button,
-				enabled = !state.isLoading
-			) {
-				Icon(
-					imageVector = Icons.Filled.Refresh,
-					contentDescription = null,
-					modifier = Modifier.size(18.dp)
-				)
-				Spacer(Modifier.size(MibSpace.xs))
-				Text("Actualiser")
-			}
 		}
 		Column(Modifier.padding(horizontal = MibSpace.lg)) {
 			Text("Filtered by", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -220,7 +209,12 @@ fun OrdersScreen(
 					}
 				}
 			}
-			else -> LazyColumn(
+			else -> PullToRefreshBox(
+				isRefreshing = state.isLoading,
+				onRefresh = { viewModel.loadOrders() },
+				modifier = Modifier.fillMaxSize()
+			) {
+			LazyColumn(
 				modifier = Modifier.fillMaxSize(),
 				contentPadding = PaddingValues(
 					start = MibSpace.lg,
@@ -249,6 +243,7 @@ fun OrdersScreen(
 				} else items(visibleOrders, key = { it.id }) { order ->
 					OrderCard(order = order)
 				}
+			}
 			}
 		}
 	}
@@ -295,6 +290,12 @@ private fun OrderCard(order: Order) {
 						"${order.status.replace('_', ' ')} · ${formatDate(order.createdAt)}",
 						style = MaterialTheme.typography.labelSmall,
 						color = MaterialTheme.colorScheme.onSurfaceVariant
+					)
+					Text(
+						"Total : ${formatAmount(order.totalAmount)} FB",
+						style = MaterialTheme.typography.labelMedium,
+						fontWeight = FontWeight.Bold,
+						color = MaterialTheme.colorScheme.primary
 					)
 				}
 				Button(

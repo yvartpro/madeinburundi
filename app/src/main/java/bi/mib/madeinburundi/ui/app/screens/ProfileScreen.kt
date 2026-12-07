@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -23,11 +24,15 @@ import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material3.Button
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -62,6 +67,7 @@ import coil.compose.AsyncImage
 import org.koin.androidx.compose.koinViewModel
 
 @Composable
+@OptIn(ExperimentalMaterial3Api::class)
 fun ProfileScreen(
 	onLogout: () -> Unit,
 	onLoginNeeded: () -> Unit
@@ -188,6 +194,18 @@ fun ProfileScreen(
 		Spacer(Modifier.height(MibSpace.lg))
 
 		if (isEditMode) {
+			ModalBottomSheet(
+				onDismissRequest = { isEditMode = false },
+				sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+				containerColor = MaterialTheme.colorScheme.surface,
+				contentColor = MaterialTheme.colorScheme.onSurface,
+				tonalElevation = 0.dp
+			) {
+			Column(
+				modifier = Modifier.fillMaxWidth().imePadding()
+					.verticalScroll(rememberScrollState())
+					.padding(horizontal = MibSpace.lg)
+			) {
 			Text(
 				text = "Modifier mes informations",
 				style = MaterialTheme.typography.titleMedium,
@@ -285,6 +303,9 @@ fun ProfileScreen(
 			) {
 				Text("Annuler")
 			}
+			Spacer(Modifier.height(MibSpace.lg))
+			}
+			}
 		} else {
 			Surface(
 				modifier = Modifier.fillMaxWidth(),
@@ -361,6 +382,7 @@ fun ProfileScreen(
 }
 
 @Composable
+@OptIn(ExperimentalMaterial3Api::class)
 private fun ProfileAddresses(recipientName: String, phoneNumber: String) {
 	val addressViewModel: AddressViewModel = koinViewModel()
 	val addressState by addressViewModel.addressesState.collectAsState()
@@ -379,6 +401,17 @@ private fun ProfileAddresses(recipientName: String, phoneNumber: String) {
 	val nextKeyboardActions = androidx.compose.foundation.text.KeyboardActions(
 		onNext = { focusManager.moveFocus(FocusDirection.Down) }
 	)
+	val addressFieldColors = OutlinedTextFieldDefaults.colors(
+		focusedTextColor = MaterialTheme.colorScheme.onSurface,
+		unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
+		focusedContainerColor = MaterialTheme.colorScheme.surface,
+		unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+		focusedLabelColor = MaterialTheme.colorScheme.primary,
+		unfocusedLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+		focusedBorderColor = MaterialTheme.colorScheme.primary,
+		unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+		cursorColor = MaterialTheme.colorScheme.primary
+	)
 
 	LaunchedEffect(Unit) { addressViewModel.loadAddresses() }
 
@@ -390,9 +423,16 @@ private fun ProfileAddresses(recipientName: String, phoneNumber: String) {
 			Text("Mes adresses", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
 			Text("Enregistrez vos lieux de livraison", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 		}
-		OutlinedButton(onClick = { showForm = !showForm }, shape = MibShape.button) {
+		OutlinedButton(
+			onClick = {
+				addressRecipient = recipientName
+				addressPhone = phoneNumber
+				showForm = true
+			},
+			shape = MibShape.button
+		) {
 			Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-			Text(if (showForm) "Fermer" else "Ajouter")
+			Text("Ajouter")
 		}
 	}
 	Spacer(Modifier.height(MibSpace.sm))
@@ -434,27 +474,34 @@ private fun ProfileAddresses(recipientName: String, phoneNumber: String) {
 		)
 	}
 	if (showForm) {
-		Surface(
-			modifier = Modifier.fillMaxWidth(),
-			shape = MibShape.cardLarge,
-			color = MaterialTheme.colorScheme.surface,
-			border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+		ModalBottomSheet(
+			onDismissRequest = { showForm = false },
+			sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+			containerColor = MaterialTheme.colorScheme.surface,
+			contentColor = MaterialTheme.colorScheme.onSurface,
+			tonalElevation = 0.dp
 		) {
-			Column(modifier = Modifier.padding(MibSpace.md)) {
-				Text("Nouvelle adresse", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+			Column(
+				modifier = Modifier.fillMaxWidth().imePadding()
+					.verticalScroll(rememberScrollState())
+					.padding(horizontal = MibSpace.lg)
+			) {
+				Text("Nouvelle adresse", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
 				Spacer(Modifier.height(MibSpace.sm))
 				OutlinedTextField(
 					value = label, onValueChange = { label = it },
 					modifier = Modifier.fillMaxWidth(), label = { Text("Nom, par ex. Maison") },
 					shape = MibShape.card, singleLine = true,
-					keyboardOptions = nextKeyboardOptions, keyboardActions = nextKeyboardActions
+					keyboardOptions = nextKeyboardOptions, keyboardActions = nextKeyboardActions,
+					colors = addressFieldColors
 				)
 				Spacer(Modifier.height(MibSpace.xs))
 				OutlinedTextField(
 					value = addressRecipient, onValueChange = { addressRecipient = it },
 					modifier = Modifier.fillMaxWidth(), label = { Text("Nom du destinataire") },
 					shape = MibShape.card, singleLine = true,
-					keyboardOptions = nextKeyboardOptions, keyboardActions = nextKeyboardActions
+					keyboardOptions = nextKeyboardOptions, keyboardActions = nextKeyboardActions,
+					colors = addressFieldColors
 				)
 				Spacer(Modifier.height(MibSpace.xs))
 				OutlinedTextField(
@@ -462,33 +509,37 @@ private fun ProfileAddresses(recipientName: String, phoneNumber: String) {
 					modifier = Modifier.fillMaxWidth(), label = { Text("Téléphone de contact") },
 					shape = MibShape.card, singleLine = true,
 					keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone, imeAction = ImeAction.Next),
-					keyboardActions = nextKeyboardActions
+					keyboardActions = nextKeyboardActions, colors = addressFieldColors
 				)
 				Spacer(Modifier.height(MibSpace.xs))
 				OutlinedTextField(
 					value = province, onValueChange = { province = it }, modifier = Modifier.fillMaxWidth(),
 					label = { Text("Province") }, shape = MibShape.card, singleLine = true,
-					keyboardOptions = nextKeyboardOptions, keyboardActions = nextKeyboardActions
+					keyboardOptions = nextKeyboardOptions, keyboardActions = nextKeyboardActions,
+					colors = addressFieldColors
 				)
 				Spacer(Modifier.height(MibSpace.xs))
 				OutlinedTextField(
 					value = commune, onValueChange = { commune = it }, modifier = Modifier.fillMaxWidth(),
 					label = { Text("Commune") }, shape = MibShape.card, singleLine = true,
-					keyboardOptions = nextKeyboardOptions, keyboardActions = nextKeyboardActions
+					keyboardOptions = nextKeyboardOptions, keyboardActions = nextKeyboardActions,
+					colors = addressFieldColors
 				)
 				Spacer(Modifier.height(MibSpace.xs))
 				OutlinedTextField(
 					value = zone, onValueChange = { zone = it }, modifier = Modifier.fillMaxWidth(),
 					label = { Text("Quartier / zone") }, placeholder = { Text("Nyakabiga II") },
 					shape = MibShape.card, singleLine = true,
-					keyboardOptions = nextKeyboardOptions, keyboardActions = nextKeyboardActions
+					keyboardOptions = nextKeyboardOptions, keyboardActions = nextKeyboardActions,
+					colors = addressFieldColors
 				)
 				Spacer(Modifier.height(MibSpace.xs))
 				OutlinedTextField(
 					value = colline, onValueChange = { colline = it }, modifier = Modifier.fillMaxWidth(),
 					label = { Text("Colline / avenue") }, placeholder = { Text("8e avenue") },
 					shape = MibShape.card, singleLine = true,
-					keyboardOptions = nextKeyboardOptions, keyboardActions = nextKeyboardActions
+					keyboardOptions = nextKeyboardOptions, keyboardActions = nextKeyboardActions,
+					colors = addressFieldColors
 				)
 				Spacer(Modifier.height(MibSpace.xs))
 				OutlinedTextField(
@@ -498,7 +549,8 @@ private fun ProfileAddresses(recipientName: String, phoneNumber: String) {
 					keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
 					keyboardActions = androidx.compose.foundation.text.KeyboardActions(
 						onDone = { focusManager.clearFocus() }
-					)
+					),
+					colors = addressFieldColors
 				)
 				Spacer(Modifier.height(MibSpace.sm))
 				Button(
@@ -513,6 +565,8 @@ private fun ProfileAddresses(recipientName: String, phoneNumber: String) {
 						) {
 							showForm = false
 							label = ""
+							addressRecipient = recipientName
+							addressPhone = phoneNumber
 							province = ""
 							commune = ""
 							zone = ""
@@ -532,6 +586,7 @@ private fun ProfileAddresses(recipientName: String, phoneNumber: String) {
 						Text("Enregistrer l'adresse", fontWeight = FontWeight.Bold)
 					}
 				}
+				Spacer(Modifier.height(MibSpace.lg))
 			}
 		}
 	}
@@ -645,3 +700,4 @@ fun ProfileInfoItem(
 	}
 	HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
 }
+
