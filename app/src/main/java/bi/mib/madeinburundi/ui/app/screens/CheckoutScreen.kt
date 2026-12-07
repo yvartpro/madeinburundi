@@ -125,7 +125,7 @@ fun CheckoutScreen(
 					Spacer(Modifier.height(MibSpace.lg))
 					Button(
 						onClick = onBack,
-						shape = MibShape.pill,
+						shape = MibShape.button,
 						modifier = Modifier.fillMaxWidth().height(52.dp)
 					) {
 						Text("Retour au panier", fontWeight = FontWeight.Bold)
@@ -383,7 +383,7 @@ fun CheckoutScreen(
 					OutlinedButton(
 						onClick = onBack,
 						enabled = !orderState.isLoading,
-						shape = MibShape.pill,
+						shape = MibShape.button,
 						modifier = Modifier
 							.weight(1f)
 							.height(52.dp)
@@ -407,7 +407,7 @@ fun CheckoutScreen(
 							}
 						},
 						enabled = selectedAddressId != null && cartItems.isNotEmpty() && !orderState.isLoading,
-						shape = MibShape.pill,
+						shape = MibShape.button,
 						modifier = Modifier
 							.weight(2f)
 							.height(52.dp)
@@ -449,7 +449,7 @@ private fun CheckoutInfoCard(
 				else MaterialTheme.colorScheme.onSurfaceVariant
 			)
 			Spacer(Modifier.height(MibSpace.sm))
-			OutlinedButton(onClick = onAction, shape = MibShape.pill) {
+			OutlinedButton(onClick = onAction, shape = MibShape.button) {
 				Text(actionLabel, fontWeight = FontWeight.Bold)
 			}
 		}

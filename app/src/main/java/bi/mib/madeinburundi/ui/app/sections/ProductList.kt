@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilledIconButton
@@ -123,7 +122,7 @@ fun ProductCard(
 				)
 				FilledIconButton(
 					onClick = { onAddToCart(product) },
-					shape = CircleShape,
+					shape = MibShape.button,
 					modifier = Modifier.size(34.dp),
 					colors = IconButtonDefaults.filledIconButtonColors(
 						containerColor = MaterialTheme.colorScheme.primary,

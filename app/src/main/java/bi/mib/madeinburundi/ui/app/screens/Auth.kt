@@ -139,7 +139,7 @@ fun AuthScreen(
 				onClick = { signInLauncher.launch(googleSignInClient.signInIntent) },
 				enabled = !authState.isLoading,
 				modifier = Modifier.fillMaxWidth().height(56.dp),
-				shape = MibShape.pill,
+				shape = MibShape.button,
 				colors = androidx.compose.material3.ButtonDefaults.buttonColors(
 					containerColor = Color.White, contentColor = Color(0xFF202124)
 				),

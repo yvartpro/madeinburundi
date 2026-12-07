@@ -101,7 +101,7 @@ fun CartScreen(
 					Spacer(Modifier.height(MibSpace.lg))
 					Button(
 						onClick = onContinueShopping,
-						shape = MibShape.pill,
+						shape = MibShape.button,
 						contentPadding = PaddingValues(horizontal = 24.dp, vertical = 12.dp)
 					) {
 						Text("Découvrir les produits", fontWeight = FontWeight.Bold)
@@ -190,7 +190,7 @@ fun CheckoutSummarySection(
 			Button(
 				onClick = onCheckoutClick,
 				enabled = !isLoading && totalAmount > 0,
-				shape = MibShape.pill,
+				shape = MibShape.button,
 				contentPadding = PaddingValues(vertical = 14.dp),
 				modifier = Modifier
 					.fillMaxWidth()
@@ -331,7 +331,7 @@ fun SmallIconButton(
 	OutlinedIconButton(
 		onClick = onClick,
 		modifier = modifier.size(26.dp),
-		shape = CircleShape,
+			shape = MibShape.button,
 		border = BorderStroke(1.dp, tint.copy(alpha = 0.35f)),
 		colors = IconButtonDefaults.outlinedIconButtonColors(contentColor = tint)
 	) {

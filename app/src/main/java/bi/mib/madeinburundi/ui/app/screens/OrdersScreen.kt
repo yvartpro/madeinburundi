@@ -81,7 +81,7 @@ fun OrdersScreen(
 			}
 			OutlinedButton(
 				onClick = { viewModel.loadOrders() },
-				shape = MibShape.pill,
+				shape = MibShape.button,
 				enabled = !state.isLoading
 			) {
 				Icon(
@@ -131,7 +131,7 @@ fun OrdersScreen(
 						Spacer(Modifier.height(MibSpace.md))
 						Button(
 							onClick = { viewModel.loadOrders() },
-							shape = MibShape.pill
+							shape = MibShape.button
 						) {
 							Text("Réessayer", fontWeight = FontWeight.Bold)
 						}
@@ -183,7 +183,7 @@ fun OrdersScreen(
 						Spacer(Modifier.height(MibSpace.lg))
 						Button(
 							onClick = onBrowseProducts,
-							shape = MibShape.pill,
+							shape = MibShape.button,
 							modifier = Modifier.fillMaxWidth().height(52.dp)
 						) {
 							Text("Découvrir les produits", fontWeight = FontWeight.Bold)

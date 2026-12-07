@@ -624,7 +624,7 @@ private fun ErrorCard(message: String, onRetry: () -> Unit) {
 				style = MaterialTheme.typography.bodyMedium
 			)
 			Spacer(Modifier.height(MibSpace.md))
-			Button(onClick = onRetry, shape = MibShape.pill) {
+			Button(onClick = onRetry, shape = MibShape.button) {
 				Text("Réessayer")
 			}
 		}
@@ -760,7 +760,7 @@ fun ProductDetailScreen(
 						modifier = Modifier
 							.fillMaxWidth()
 							.height(56.dp),
-						shape = MibShape.pill
+						shape = MibShape.button
 					) {
 						Text(
 							"Ajouter au panier",

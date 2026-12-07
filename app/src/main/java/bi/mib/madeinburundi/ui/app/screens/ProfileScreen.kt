@@ -23,7 +23,6 @@ import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -85,8 +84,8 @@ fun ProfileScreen(
 		if (isLoggedIn) authViewModel.fetchProfile()
 	}
 
-	LaunchedEffect(profile) {
-		profile?.let {
+	LaunchedEffect(profile, isEditMode) {
+		if (!isEditMode) profile?.let {
 			firstName = it.user.firstName
 			lastName = it.user.lastName
 			phoneNumber = it.user.phoneNumber
@@ -147,7 +146,7 @@ fun ProfileScreen(
 						modifier = Modifier
 							.fillMaxWidth()
 							.height(52.dp),
-						shape = MibShape.pill
+						shape = MibShape.button
 					) {
 						Text("Se connecter", fontWeight = FontWeight.Bold)
 					}
@@ -186,13 +185,6 @@ fun ProfileScreen(
 				)
 			}
 		}
-		if (state.isLoading) {
-			Spacer(Modifier.height(MibSpace.md))
-			Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-				CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 2.dp)
-			}
-		}
-
 		Spacer(Modifier.height(MibSpace.lg))
 
 		if (isEditMode) {
@@ -271,16 +263,17 @@ fun ProfileScreen(
 							businessName = businessName.trim(),
 							businessRegistration = businessRegistration.trim(),
 							taxNumber = taxNumber.trim()
-						)
+						),
+						onSuccess = { isEditMode = false }
 					)
-					isEditMode = false
 				},
+				enabled = !state.isLoading,
 				modifier = Modifier
 					.fillMaxWidth()
 					.height(52.dp),
-				shape = MibShape.pill
+				shape = MibShape.button
 			) {
-				Text("Enregistrer", fontWeight = FontWeight.Bold)
+				Text(if (state.isLoading) "Enregistrement…" else "Enregistrer", fontWeight = FontWeight.Bold)
 			}
 			Spacer(Modifier.height(MibSpace.sm))
 			OutlinedButton(
@@ -288,7 +281,7 @@ fun ProfileScreen(
 				modifier = Modifier
 					.fillMaxWidth()
 					.height(52.dp),
-				shape = MibShape.pill
+				shape = MibShape.button
 			) {
 				Text("Annuler")
 			}
@@ -337,7 +330,7 @@ fun ProfileScreen(
 				modifier = Modifier
 					.fillMaxWidth()
 					.height(52.dp),
-				shape = MibShape.pill
+				shape = MibShape.button
 			) {
 				Text("Modifier le profil", fontWeight = FontWeight.Bold)
 			}
@@ -358,7 +351,7 @@ fun ProfileScreen(
 			modifier = Modifier
 				.fillMaxWidth()
 				.height(52.dp),
-			shape = MibShape.pill,
+			shape = MibShape.button,
 			border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.4f))
 		) {
 			Text("Se déconnecter", color = MaterialTheme.colorScheme.error)
@@ -397,7 +390,7 @@ private fun ProfileAddresses(recipientName: String, phoneNumber: String) {
 			Text("Mes adresses", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
 			Text("Enregistrez vos lieux de livraison", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 		}
-		OutlinedButton(onClick = { showForm = !showForm }, shape = MibShape.pill) {
+		OutlinedButton(onClick = { showForm = !showForm }, shape = MibShape.button) {
 			Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
 			Text(if (showForm) "Fermer" else "Ajouter")
 		}
@@ -434,7 +427,11 @@ private fun ProfileAddresses(recipientName: String, phoneNumber: String) {
 		}
 	}
 	if (addressState.isLoading && addressState.data == null) {
-		CircularProgressIndicator(modifier = Modifier.size(22.dp), strokeWidth = 2.dp)
+		Text(
+			"Chargement des adresses…",
+			style = MaterialTheme.typography.bodySmall,
+			color = MaterialTheme.colorScheme.onSurfaceVariant
+		)
 	}
 	if (showForm) {
 		Surface(
@@ -527,10 +524,10 @@ private fun ProfileAddresses(recipientName: String, phoneNumber: String) {
 						province.isNotBlank() && commune.isNotBlank() &&
 						zone.isNotBlank() && colline.isNotBlank() && details.isNotBlank() &&
 						!addressState.isLoading && !createState.isLoading,
-					modifier = Modifier.fillMaxWidth().height(50.dp), shape = MibShape.pill
+					modifier = Modifier.fillMaxWidth().height(50.dp), shape = MibShape.button
 				) {
 					if (createState.isLoading) {
-						CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
+						Text("Enregistrement…", fontWeight = FontWeight.Bold)
 					} else {
 						Text("Enregistrer l'adresse", fontWeight = FontWeight.Bold)
 					}

@@ -9,6 +9,7 @@ object MibShape {
 	val cardLarge = RoundedCornerShape(20.dp)
 	val image = RoundedCornerShape(10.dp)
 	val small = RoundedCornerShape(10.dp)
+	val button = RoundedCornerShape(6.dp)
 	val pill = RoundedCornerShape(50)
 }
 
